@@ -1,13 +1,13 @@
 {
-  "week": "2026-W50",
+  "week": "2027-W01",
   "dishes": [
     {
       "id": "1:1:A",
       "day": 1,
       "type": 1,
       "code": "A",
-      "name": "Zöldséges raguleves (csirkehússal) / Pulykamell (grillezett zöldségekkel)",
-      "price": 3190,
+      "name": "Zöldséges raguleves (csirkehússal) / Rántott csirkemell (petrezselymes burgonyával)",
+      "price": 3090,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -21,7 +21,7 @@
       "menuName": "A menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 760,
+      "kcal": 1110,
       "components": [
         {
           "name": "Zöldséges raguleves (csirkehússal)",
@@ -34,12 +34,15 @@
           "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
         },
         {
-          "name": "Pulykamell (grillezett zöldségekkel)",
-          "kcal": 470,
+          "name": "Rántott csirkemell (petrezselymes burgonyával)",
+          "kcal": 820,
           "kind": "main",
           "photo": null,
-          "allergens": [],
-          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
+          "allergens": [
+            "gluten",
+            "egg"
+          ],
+          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
         }
       ]
     },
@@ -48,8 +51,8 @@
       "day": 1,
       "type": 1,
       "code": "B",
-      "name": "Lencseleves (virslivel) / Rántott sajt (rizzsel, tartármártással)",
-      "price": 2990,
+      "name": "Bableves (füstölt csülökkel) / Sült csirkecomb (hagymás törtburgonyával)",
+      "price": 3190,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -63,30 +66,29 @@
       "menuName": "B menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1270,
+      "kcal": 1240,
       "components": [
         {
-          "name": "Lencseleves (virslivel)",
-          "kcal": 390,
+          "name": "Bableves (füstölt csülökkel)",
+          "kcal": 430,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "mustard"
+            "gluten",
+            "milk",
+            "celery"
           ],
-          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
+          "ingredients": "tarkabab, füstölt sertéscsülök, sárgarépa, zeller, tejföl, búzaliszt"
         },
         {
-          "name": "Rántott sajt (rizzsel, tartármártással)",
-          "kcal": 880,
+          "name": "Sült csirkecomb (hagymás törtburgonyával)",
+          "kcal": 810,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
-            "egg",
-            "milk",
-            "mustard"
+            "milk"
           ],
-          "ingredients": "trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)"
+          "ingredients": "csirkecomb, burgonya, vöröshagyma, vaj, tej"
         }
       ]
     },
@@ -95,8 +97,8 @@
       "day": 1,
       "type": 1,
       "code": "C",
-      "name": "Sütőtökkrémleves (pirított tökmaggal) / Rántott sajt (rizzsel, tartármártással)",
-      "price": 2890,
+      "name": "Hideg meggyleves / Zöldséges rizottó (sajttal)",
+      "price": 2690,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -110,28 +112,28 @@
       "menuName": "C menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1140,
+      "kcal": 880,
       "components": [
         {
-          "name": "Sütőtökkrémleves (pirított tökmaggal)",
-          "kcal": 260,
+          "name": "Hideg meggyleves",
+          "kcal": 270,
           "kind": "soup",
           "photo": null,
-          "allergens": [],
-          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
+          "allergens": [
+            "milk"
+          ],
+          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
         },
         {
-          "name": "Rántott sajt (rizzsel, tartármártással)",
-          "kcal": 880,
+          "name": "Zöldséges rizottó (sajttal)",
+          "kcal": 610,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
-            "egg",
             "milk",
-            "mustard"
+            "sulfites"
           ],
-          "ingredients": "trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)"
+          "ingredients": "rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor"
         }
       ]
     },
@@ -140,8 +142,8 @@
       "day": 1,
       "type": 1,
       "code": "D",
-      "name": "Karfiolleves (tejföllel) / Bolognai spagetti",
-      "price": 2590,
+      "name": "Csontleves (cérnametélttel, zöldségekkel) / Csirkés-brokkolis penne",
+      "price": 2690,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -155,31 +157,30 @@
       "menuName": "D menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1010,
+      "kcal": 890,
       "components": [
         {
-          "name": "Karfiolleves (tejföllel)",
-          "kcal": 230,
+          "name": "Csontleves (cérnametélttel, zöldségekkel)",
+          "kcal": 240,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
-            "milk",
+            "egg",
             "celery"
           ],
-          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
+          "ingredients": "sertéscsont, sárgarépa, zeller, cérnametélt (búzaliszt, tojás)"
         },
         {
-          "name": "Bolognai spagetti",
-          "kcal": 780,
+          "name": "Csirkés-brokkolis penne",
+          "kcal": 650,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
-            "milk",
-            "celery"
+            "milk"
           ],
-          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
+          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
         }
       ]
     },
@@ -188,8 +189,8 @@
       "day": 1,
       "type": 1,
       "code": "Z10",
-      "name": "Sonkás-sajtos melegszendvics / Csontleves (cérnametélttel, zöldségekkel) / Rántott csirkemell (petrezselymes burgonyával) / Pulykamell (grillezett zöldségekkel)",
-      "price": 6090,
+      "name": "Túrókrémes kifli / Csontleves (cérnametélttel, zöldségekkel) / Lecsó (kolbásszal, kenyérrel) / Töltött paprika (főtt burgonyával)",
+      "price": 5090,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -203,18 +204,18 @@
       "menuName": "Egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1980,
+      "kcal": 1900,
       "components": [
         {
-          "name": "Sonkás-sajtos melegszendvics",
-          "kcal": 450,
+          "name": "Túrókrémes kifli",
+          "kcal": 380,
           "kind": "side",
           "photo": null,
           "allergens": [
             "gluten",
             "milk"
           ],
-          "ingredients": "kenyér (búzaliszt), sertéssonka, trappista sajt, vaj"
+          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
         },
         {
           "name": "Csontleves (cérnametélttel, zöldségekkel)",
@@ -229,23 +230,22 @@
           "ingredients": "sertéscsont, sárgarépa, zeller, cérnametélt (búzaliszt, tojás)"
         },
         {
-          "name": "Rántott csirkemell (petrezselymes burgonyával)",
-          "kcal": 820,
+          "name": "Lecsó (kolbásszal, kenyérrel)",
+          "kcal": 590,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
-            "egg"
+            "gluten"
           ],
-          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
+          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
         },
         {
-          "name": "Pulykamell (grillezett zöldségekkel)",
-          "kcal": 470,
+          "name": "Töltött paprika (főtt burgonyával)",
+          "kcal": 690,
           "kind": "main",
           "photo": null,
           "allergens": [],
-          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
+          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
         }
       ]
     },
@@ -254,8 +254,8 @@
       "day": 1,
       "type": 1,
       "code": "Z11",
-      "name": "Túrókrémes kifli / Zöldborsóleves (galuskával) / Töltött paprika (főtt burgonyával) / Bolognai spagetti",
-      "price": 5290,
+      "name": "Túrókrémes kifli / Gombakrémleves / Csirkés-brokkolis penne / Zöldséges rizottó (sajttal)",
+      "price": 5190,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -269,7 +269,7 @@
       "menuName": "Könnyű egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 2060,
+      "kcal": 1920,
       "components": [
         {
           "name": "Túrókrémes kifli",
@@ -283,36 +283,37 @@
           "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
         },
         {
-          "name": "Zöldborsóleves (galuskával)",
-          "kcal": 210,
+          "name": "Gombakrémleves",
+          "kcal": 280,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg",
             "milk"
           ],
-          "ingredients": "zöldborsó, sárgarépa, petrezselyem, galuska (búzaliszt, tojás), vaj"
+          "ingredients": "csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem"
         },
         {
-          "name": "Töltött paprika (főtt burgonyával)",
-          "kcal": 690,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
-        },
-        {
-          "name": "Bolognai spagetti",
-          "kcal": 780,
+          "name": "Csirkés-brokkolis penne",
+          "kcal": 650,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
-            "milk",
-            "celery"
+            "milk"
           ],
-          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
+          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
+        },
+        {
+          "name": "Zöldséges rizottó (sajttal)",
+          "kcal": 610,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "milk",
+            "sulfites"
+          ],
+          "ingredients": "rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor"
         }
       ]
     },
@@ -321,13 +322,13 @@
       "day": 1,
       "type": 1,
       "code": "R1",
-      "name": "Sonkás-sajtos melegszendvics",
-      "price": 1190,
+      "name": "Túrókrémes kifli",
+      "price": 890,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": null,
+      "diet": "vegetarian",
       "spicy": false,
       "kind": "main",
       "section": "Reggeli",
@@ -336,18 +337,18 @@
       "menuName": "Reggeli",
       "pickerEligible": true,
       "course": "breakfast",
-      "kcal": 450,
+      "kcal": 380,
       "components": [
         {
-          "name": "Sonkás-sajtos melegszendvics",
-          "kcal": 450,
+          "name": "Túrókrémes kifli",
+          "kcal": 380,
           "kind": "side",
           "photo": null,
           "allergens": [
             "gluten",
             "milk"
           ],
-          "ingredients": "kenyér (búzaliszt), sertéssonka, trappista sajt, vaj"
+          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
         }
       ]
     },
@@ -391,76 +392,6 @@
       "day": 1,
       "type": 1,
       "code": "L1",
-      "name": "Paradicsomleves (betűtésztával)",
-      "price": 850,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 190,
-      "components": [
-        {
-          "name": "Paradicsomleves (betűtésztával)",
-          "kcal": 190,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "celery"
-          ],
-          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
-        }
-      ]
-    },
-    {
-      "id": "1:1:L2",
-      "day": 1,
-      "type": 1,
-      "code": "L2",
-      "name": "Gombakrémleves",
-      "price": 990,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 280,
-      "components": [
-        {
-          "name": "Gombakrémleves",
-          "kcal": 280,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem"
-        }
-      ]
-    },
-    {
-      "id": "1:1:L3",
-      "day": 1,
-      "type": 1,
-      "code": "L3",
       "name": "Karfiolleves (tejföllel)",
       "price": 920,
       "cuisine": null,
@@ -493,12 +424,79 @@
       ]
     },
     {
+      "id": "1:1:L2",
+      "day": 1,
+      "type": 1,
+      "code": "L2",
+      "name": "Sütőtökkrémleves (pirított tökmaggal)",
+      "price": 990,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 260,
+      "components": [
+        {
+          "name": "Sütőtökkrémleves (pirított tökmaggal)",
+          "kcal": 260,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
+        }
+      ]
+    },
+    {
+      "id": "1:1:L3",
+      "day": 1,
+      "type": 1,
+      "code": "L3",
+      "name": "Brokkolikrémleves (sajtos pirítóssal)",
+      "price": 1050,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 310,
+      "components": [
+        {
+          "name": "Brokkolikrémleves (sajtos pirítóssal)",
+          "kcal": 310,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
+        }
+      ]
+    },
+    {
       "id": "1:1:L4",
       "day": 1,
       "type": 1,
       "code": "L4",
-      "name": "Zöldséges raguleves (csirkehússal)",
-      "price": 1150,
+      "name": "Csontleves (cérnametélttel, zöldségekkel)",
+      "price": 950,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -512,17 +510,19 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 290,
+      "kcal": 240,
       "components": [
         {
-          "name": "Zöldséges raguleves (csirkehússal)",
-          "kcal": 290,
+          "name": "Csontleves (cérnametélttel, zöldségekkel)",
+          "kcal": 240,
           "kind": "soup",
           "photo": null,
           "allergens": [
+            "gluten",
+            "egg",
             "celery"
           ],
-          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
+          "ingredients": "sertéscsont, sárgarépa, zeller, cérnametélt (búzaliszt, tojás)"
         }
       ]
     },
@@ -531,76 +531,6 @@
       "day": 1,
       "type": 1,
       "code": "F1",
-      "name": "Rakott krumpli",
-      "price": 2190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 720,
-      "components": [
-        {
-          "name": "Rakott krumpli",
-          "kcal": 720,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "egg",
-            "milk"
-          ],
-          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
-        }
-      ]
-    },
-    {
-      "id": "1:1:F2",
-      "day": 1,
-      "type": 1,
-      "code": "F2",
-      "name": "Sertéspörkölt (tarhonyával)",
-      "price": 2590,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 840,
-      "components": [
-        {
-          "name": "Sertéspörkölt (tarhonyával)",
-          "kcal": 840,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg"
-          ],
-          "ingredients": "sertéslapocka, vöröshagyma, pirospaprika, tarhonya (búzaliszt, tojás)"
-        }
-      ]
-    },
-    {
-      "id": "1:1:F3",
-      "day": 1,
-      "type": 1,
-      "code": "F3",
       "name": "Lecsó (kolbásszal, kenyérrel)",
       "price": 1890,
       "cuisine": null,
@@ -631,12 +561,47 @@
       ]
     },
     {
-      "id": "1:1:F4",
+      "id": "1:1:F2",
       "day": 1,
       "type": 1,
-      "code": "F4",
-      "name": "Tökfőzelék (fasírttal)",
+      "code": "F2",
+      "name": "Zöldséges rizottó (sajttal)",
       "price": 2090,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 610,
+      "components": [
+        {
+          "name": "Zöldséges rizottó (sajttal)",
+          "kcal": 610,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "milk",
+            "sulfites"
+          ],
+          "ingredients": "rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor"
+        }
+      ]
+    },
+    {
+      "id": "1:1:F3",
+      "day": 1,
+      "type": 1,
+      "code": "F3",
+      "name": "Grillezett lazac (párolt zöldségekkel)",
+      "price": 3290,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -650,19 +615,53 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 640,
+      "kcal": 540,
       "components": [
         {
-          "name": "Tökfőzelék (fasírttal)",
-          "kcal": 640,
+          "name": "Grillezett lazac (párolt zöldségekkel)",
+          "kcal": 540,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "fish",
+            "milk"
+          ],
+          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
+        }
+      ]
+    },
+    {
+      "id": "1:1:F4",
+      "day": 1,
+      "type": 1,
+      "code": "F4",
+      "name": "Csirkés-brokkolis penne",
+      "price": 2190,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 650,
+      "components": [
+        {
+          "name": "Csirkés-brokkolis penne",
+          "kcal": 650,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg",
             "milk"
           ],
-          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
         }
       ]
     },
@@ -671,6 +670,40 @@
       "day": 1,
       "type": 1,
       "code": "F5",
+      "name": "Sült csirkecomb (hagymás törtburgonyával)",
+      "price": 2490,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 810,
+      "components": [
+        {
+          "name": "Sült csirkecomb (hagymás törtburgonyával)",
+          "kcal": 810,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "milk"
+          ],
+          "ingredients": "csirkecomb, burgonya, vöröshagyma, vaj, tej"
+        }
+      ]
+    },
+    {
+      "id": "1:1:F6",
+      "day": 1,
+      "type": 1,
+      "code": "F6",
       "name": "Mákos tészta",
       "price": 1690,
       "cuisine": null,
@@ -699,41 +732,6 @@
             "milk"
           ],
           "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
-        }
-      ]
-    },
-    {
-      "id": "1:1:F6",
-      "day": 1,
-      "type": 1,
-      "code": "F6",
-      "name": "Csirkés-brokkolis penne",
-      "price": 2190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 650,
-      "components": [
-        {
-          "name": "Csirkés-brokkolis penne",
-          "kcal": 650,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
         }
       ]
     },
@@ -776,14 +774,14 @@
       "day": 1,
       "type": 1,
       "code": "VF1",
-      "name": "Csicseriborsó-curry (barna rizzsel)",
+      "name": "Mogyorós pirított rizstészta",
       "price": 2190,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
       "diet": "vegan",
-      "spicy": false,
+      "spicy": true,
       "kind": "main",
       "section": "Vega & vegán",
       "groupId": "Vega & vegán",
@@ -791,15 +789,19 @@
       "menuName": "Vega & vegán",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 560,
+      "kcal": 680,
       "components": [
         {
-          "name": "Csicseriborsó-curry (barna rizzsel)",
-          "kcal": 560,
+          "name": "Mogyorós pirított rizstészta",
+          "kcal": 680,
           "kind": "main",
           "photo": null,
-          "allergens": [],
-          "ingredients": "csicseriborsó, kókusztej, paradicsom, spenót, curry, barna rizs"
+          "allergens": [
+            "gluten",
+            "peanut",
+            "soy"
+          ],
+          "ingredients": "rizstészta, földimogyoró, brokkoli, sárgarépa, szójaszósz (szójabab, búza), chili"
         }
       ]
     },
@@ -840,6 +842,40 @@
       "day": 1,
       "type": 1,
       "code": "H1",
+      "name": "Görög saláta",
+      "price": 1290,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "main",
+      "section": "Hidegkonyha",
+      "groupId": "Hidegkonyha",
+      "category": "Hidegkonyha",
+      "menuName": "Hidegkonyha",
+      "pickerEligible": true,
+      "course": "cold",
+      "kcal": 260,
+      "components": [
+        {
+          "name": "Görög saláta",
+          "kcal": 260,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "milk"
+          ],
+          "ingredients": "paradicsom, uborka, lilahagyma, feta sajt, olívabogyó"
+        }
+      ]
+    },
+    {
+      "id": "1:1:H2",
+      "day": 1,
+      "type": 1,
+      "code": "H2",
       "name": "Franciasaláta",
       "price": 1190,
       "cuisine": null,
@@ -871,78 +907,10 @@
       ]
     },
     {
-      "id": "1:1:H2",
-      "day": 1,
-      "type": 1,
-      "code": "H2",
-      "name": "Görög saláta",
-      "price": 1290,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "main",
-      "section": "Hidegkonyha",
-      "groupId": "Hidegkonyha",
-      "category": "Hidegkonyha",
-      "menuName": "Hidegkonyha",
-      "pickerEligible": true,
-      "course": "cold",
-      "kcal": 260,
-      "components": [
-        {
-          "name": "Görög saláta",
-          "kcal": 260,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "milk"
-          ],
-          "ingredients": "paradicsom, uborka, lilahagyma, feta sajt, olívabogyó"
-        }
-      ]
-    },
-    {
       "id": "1:1:S1",
       "day": 1,
       "type": 1,
       "code": "S1",
-      "name": "Káposztasaláta",
-      "price": 390,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": false,
-      "kind": "main",
-      "section": "Savanyúság",
-      "groupId": "Savanyúság",
-      "category": "Savanyúság",
-      "menuName": "Savanyúság",
-      "pickerEligible": true,
-      "course": "pickle",
-      "kcal": 70,
-      "components": [
-        {
-          "name": "Káposztasaláta",
-          "kcal": 70,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "sulfites"
-          ],
-          "ingredients": "fejes káposzta, ecet, cukor, só, kén-dioxid"
-        }
-      ]
-    },
-    {
-      "id": "1:1:S2",
-      "day": 1,
-      "type": 1,
-      "code": "S2",
       "name": "Ecetes paprika",
       "price": 390,
       "cuisine": null,
@@ -969,6 +937,40 @@
             "sulfites"
           ],
           "ingredients": "paprika, ecet, cukor, só, kén-dioxid"
+        }
+      ]
+    },
+    {
+      "id": "1:1:S2",
+      "day": 1,
+      "type": 1,
+      "code": "S2",
+      "name": "Káposztasaláta",
+      "price": 390,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": false,
+      "kind": "main",
+      "section": "Savanyúság",
+      "groupId": "Savanyúság",
+      "category": "Savanyúság",
+      "menuName": "Savanyúság",
+      "pickerEligible": true,
+      "course": "pickle",
+      "kcal": 70,
+      "components": [
+        {
+          "name": "Káposztasaláta",
+          "kcal": 70,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "sulfites"
+          ],
+          "ingredients": "fejes káposzta, ecet, cukor, só, kén-dioxid"
         }
       ]
     },
@@ -1046,7 +1048,7 @@
       "day": 1,
       "type": 1,
       "code": "D1",
-      "name": "Almás pite",
+      "name": "Túrós rétes",
       "price": 790,
       "cuisine": null,
       "weekend": false,
@@ -1061,18 +1063,19 @@
       "menuName": "Desszertek",
       "pickerEligible": true,
       "course": "dessert",
-      "kcal": 380,
+      "kcal": 330,
       "components": [
         {
-          "name": "Almás pite",
-          "kcal": 380,
+          "name": "Túrós rétes",
+          "kcal": 330,
           "kind": "dessert",
           "photo": null,
           "allergens": [
             "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "alma, búzaliszt, vaj, cukor, fahéj"
+          "ingredients": "túró, búzaliszt, tojás, cukor, mazsola"
         }
       ]
     },
@@ -1117,7 +1120,7 @@
       "day": 1,
       "type": 1,
       "code": "D3",
-      "name": "Túrós rétes",
+      "name": "Palacsinta (barackízzel)",
       "price": 790,
       "cuisine": null,
       "weekend": false,
@@ -1132,11 +1135,11 @@
       "menuName": "Desszertek",
       "pickerEligible": true,
       "course": "dessert",
-      "kcal": 330,
+      "kcal": 360,
       "components": [
         {
-          "name": "Túrós rétes",
-          "kcal": 330,
+          "name": "Palacsinta (barackízzel)",
+          "kcal": 360,
           "kind": "dessert",
           "photo": null,
           "allergens": [
@@ -1144,7 +1147,7 @@
             "egg",
             "milk"
           ],
-          "ingredients": "túró, búzaliszt, tojás, cukor, mazsola"
+          "ingredients": "búzaliszt, tej, tojás, sárgabarack-íz"
         }
       ]
     },
@@ -1153,8 +1156,8 @@
       "day": 1,
       "type": 1,
       "code": "I1",
-      "name": "Szénsavmentes ásványvíz",
-      "price": 290,
+      "name": "Házi limonádé",
+      "price": 690,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1168,15 +1171,15 @@
       "menuName": "Italok",
       "pickerEligible": false,
       "course": "drink",
-      "kcal": 0,
+      "kcal": 120,
       "components": [
         {
-          "name": "Szénsavmentes ásványvíz",
-          "kcal": 0,
+          "name": "Házi limonádé",
+          "kcal": 120,
           "kind": "side",
           "photo": null,
           "allergens": [],
-          "ingredients": "természetes ásványvíz"
+          "ingredients": "víz, citrom, cukor, menta"
         }
       ]
     },
@@ -1217,55 +1220,8 @@
       "day": 2,
       "type": 1,
       "code": "A",
-      "name": "Paradicsomleves (betűtésztával) / Mákos tészta",
-      "price": 2190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "A menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 880,
-      "components": [
-        {
-          "name": "Paradicsomleves (betűtésztával)",
-          "kcal": 190,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "celery"
-          ],
-          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
-        },
-        {
-          "name": "Mákos tészta",
-          "kcal": 690,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "milk"
-          ],
-          "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
-        }
-      ]
-    },
-    {
-      "id": "2:1:B",
-      "day": 2,
-      "type": 1,
-      "code": "B",
-      "name": "Sütőtökkrémleves (pirított tökmaggal) / Rántott csirkemell (petrezselymes burgonyával)",
-      "price": 2990,
+      "name": "Csontleves (cérnametélttel, zöldségekkel) / Rántott csirkemell (petrezselymes burgonyával)",
+      "price": 2890,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1276,18 +1232,22 @@
       "section": "Menük",
       "groupId": "Menük",
       "category": "Menük",
-      "menuName": "B menü",
+      "menuName": "A menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1080,
+      "kcal": 1060,
       "components": [
         {
-          "name": "Sütőtökkrémleves (pirított tökmaggal)",
-          "kcal": 260,
+          "name": "Csontleves (cérnametélttel, zöldségekkel)",
+          "kcal": 240,
           "kind": "soup",
           "photo": null,
-          "allergens": [],
-          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
+          "allergens": [
+            "gluten",
+            "egg",
+            "celery"
+          ],
+          "ingredients": "sertéscsont, sárgarépa, zeller, cérnametélt (búzaliszt, tojás)"
         },
         {
           "name": "Rántott csirkemell (petrezselymes burgonyával)",
@@ -1303,12 +1263,58 @@
       ]
     },
     {
+      "id": "2:1:B",
+      "day": 2,
+      "type": 1,
+      "code": "B",
+      "name": "Paradicsomleves (betűtésztával) / Rakott krumpli",
+      "price": 2590,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "B menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 910,
+      "components": [
+        {
+          "name": "Paradicsomleves (betűtésztával)",
+          "kcal": 190,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "celery"
+          ],
+          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
+        },
+        {
+          "name": "Rakott krumpli",
+          "kcal": 720,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "egg",
+            "milk"
+          ],
+          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
+        }
+      ]
+    },
+    {
       "id": "2:1:C",
       "day": 2,
       "type": 1,
       "code": "C",
-      "name": "Brokkolikrémleves (sajtos pirítóssal) / Tökfőzelék (fasírttal)",
-      "price": 2690,
+      "name": "Lencseleves (virslivel) / Paprikás csirke (nokedlivel)",
+      "price": 2990,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1322,22 +1328,21 @@
       "menuName": "C menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 950,
+      "kcal": 1150,
       "components": [
         {
-          "name": "Brokkolikrémleves (sajtos pirítóssal)",
-          "kcal": 310,
+          "name": "Lencseleves (virslivel)",
+          "kcal": 390,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "gluten",
-            "milk"
+            "mustard"
           ],
-          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
+          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
         },
         {
-          "name": "Tökfőzelék (fasírttal)",
-          "kcal": 640,
+          "name": "Paprikás csirke (nokedlivel)",
+          "kcal": 760,
           "kind": "main",
           "photo": null,
           "allergens": [
@@ -1345,7 +1350,7 @@
             "egg",
             "milk"
           ],
-          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+          "ingredients": "csirkecomb, pirospaprika, tejföl, nokedli (búzaliszt, tojás)"
         }
       ]
     },
@@ -1354,8 +1359,8 @@
       "day": 2,
       "type": 1,
       "code": "D",
-      "name": "Karfiolleves (tejföllel) / Babgulyás",
-      "price": 2590,
+      "name": "Lencseleves (virslivel) / Tökfőzelék (fasírttal)",
+      "price": 2790,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1369,31 +1374,29 @@
       "menuName": "D menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 850,
+      "kcal": 1030,
       "components": [
         {
-          "name": "Karfiolleves (tejföllel)",
-          "kcal": 230,
+          "name": "Lencseleves (virslivel)",
+          "kcal": 390,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "gluten",
-            "milk",
-            "celery"
+            "mustard"
           ],
-          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
+          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
         },
         {
-          "name": "Babgulyás",
-          "kcal": 620,
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
             "egg",
-            "celery"
+            "milk"
           ],
-          "ingredients": "marhalábszár, tarkabab, burgonya, sárgarépa, zeller, csipetke (búzaliszt, tojás)"
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
         }
       ]
     },
@@ -1402,8 +1405,8 @@
       "day": 2,
       "type": 1,
       "code": "Z10",
-      "name": "Túrókrémes kifli / Zöldborsóleves (galuskával) / Tökfőzelék (fasírttal) / Töltött paprika (főtt burgonyával)",
-      "price": 5190,
+      "name": "Túrókrémes kifli / Bableves (füstölt csülökkel) / Csirkés-brokkolis penne / Rántott sajt (rizzsel, tartármártással)",
+      "price": 5690,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1417,7 +1420,7 @@
       "menuName": "Egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1920,
+      "kcal": 2340,
       "components": [
         {
           "name": "Túrókrémes kifli",
@@ -1431,82 +1434,27 @@
           "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
         },
         {
-          "name": "Zöldborsóleves (galuskával)",
-          "kcal": 210,
+          "name": "Bableves (füstölt csülökkel)",
+          "kcal": 430,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg",
-            "milk"
-          ],
-          "ingredients": "zöldborsó, sárgarépa, petrezselyem, galuska (búzaliszt, tojás), vaj"
-        },
-        {
-          "name": "Tökfőzelék (fasírttal)",
-          "kcal": 640,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "milk"
-          ],
-          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
-        },
-        {
-          "name": "Töltött paprika (főtt burgonyával)",
-          "kcal": 690,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
-        }
-      ]
-    },
-    {
-      "id": "2:1:Z11",
-      "day": 2,
-      "type": 1,
-      "code": "Z11",
-      "name": "Zabkása (áfonyával) / Paradicsomleves (betűtésztával) / Rántott sajt (rizzsel, tartármártással) / Sertéspörkölt (tarhonyával)",
-      "price": 5790,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "Könnyű egész napos menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 2250,
-      "components": [
-        {
-          "name": "Zabkása (áfonyával)",
-          "kcal": 340,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "zabpehely, tej, áfonya, méz"
-        },
-        {
-          "name": "Paradicsomleves (betűtésztával)",
-          "kcal": 190,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
+            "milk",
             "celery"
           ],
-          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
+          "ingredients": "tarkabab, füstölt sertéscsülök, sárgarépa, zeller, tejföl, búzaliszt"
+        },
+        {
+          "name": "Csirkés-brokkolis penne",
+          "kcal": 650,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
         },
         {
           "name": "Rántott sajt (rizzsel, tartármártással)",
@@ -1520,17 +1468,73 @@
             "mustard"
           ],
           "ingredients": "trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)"
+        }
+      ]
+    },
+    {
+      "id": "2:1:Z11",
+      "day": 2,
+      "type": 1,
+      "code": "Z11",
+      "name": "Rántotta (pirítóssal) / Paradicsomleves (betűtésztával) / Babgulyás / Töltött paprika (főtt burgonyával)",
+      "price": 5390,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "Könnyű egész napos menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 1910,
+      "components": [
+        {
+          "name": "Rántotta (pirítóssal)",
+          "kcal": 410,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "tojás, vaj, kenyér (búzaliszt), snidling"
         },
         {
-          "name": "Sertéspörkölt (tarhonyával)",
-          "kcal": 840,
+          "name": "Paradicsomleves (betűtésztával)",
+          "kcal": 190,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "celery"
+          ],
+          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
+        },
+        {
+          "name": "Babgulyás",
+          "kcal": 620,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg"
+            "egg",
+            "celery"
           ],
-          "ingredients": "sertéslapocka, vöröshagyma, pirospaprika, tarhonya (búzaliszt, tojás)"
+          "ingredients": "marhalábszár, tarkabab, burgonya, sárgarépa, zeller, csipetke (búzaliszt, tojás)"
+        },
+        {
+          "name": "Töltött paprika (főtt burgonyával)",
+          "kcal": 690,
+          "kind": "main",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
         }
       ]
     },
@@ -1539,8 +1543,8 @@
       "day": 2,
       "type": 1,
       "code": "R1",
-      "name": "Túrókrémes kifli",
-      "price": 890,
+      "name": "Rántotta (pirítóssal)",
+      "price": 1090,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1554,18 +1558,19 @@
       "menuName": "Reggeli",
       "pickerEligible": true,
       "course": "breakfast",
-      "kcal": 380,
+      "kcal": 410,
       "components": [
         {
-          "name": "Túrókrémes kifli",
-          "kcal": 380,
+          "name": "Rántotta (pirítóssal)",
+          "kcal": 410,
           "kind": "side",
           "photo": null,
           "allergens": [
             "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
+          "ingredients": "tojás, vaj, kenyér (búzaliszt), snidling"
         }
       ]
     },
@@ -1609,6 +1614,74 @@
       "day": 2,
       "type": 1,
       "code": "L1",
+      "name": "Hideg meggyleves",
+      "price": 1090,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 270,
+      "components": [
+        {
+          "name": "Hideg meggyleves",
+          "kcal": 270,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "milk"
+          ],
+          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
+        }
+      ]
+    },
+    {
+      "id": "2:1:L2",
+      "day": 2,
+      "type": 1,
+      "code": "L2",
+      "name": "Zöldséges raguleves (csirkehússal)",
+      "price": 1150,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 290,
+      "components": [
+        {
+          "name": "Zöldséges raguleves (csirkehússal)",
+          "kcal": 290,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "celery"
+          ],
+          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
+        }
+      ]
+    },
+    {
+      "id": "2:1:L3",
+      "day": 2,
+      "type": 1,
+      "code": "L3",
       "name": "Paradicsomleves (betűtésztával)",
       "price": 850,
       "cuisine": null,
@@ -1640,12 +1713,12 @@
       ]
     },
     {
-      "id": "2:1:L2",
+      "id": "2:1:L4",
       "day": 2,
       "type": 1,
-      "code": "L2",
-      "name": "Gombakrémleves",
-      "price": 990,
+      "code": "L4",
+      "name": "Karfiolleves (tejföllel)",
+      "price": 920,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1659,78 +1732,11 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 280,
+      "kcal": 230,
       "components": [
         {
-          "name": "Gombakrémleves",
-          "kcal": 280,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem"
-        }
-      ]
-    },
-    {
-      "id": "2:1:L3",
-      "day": 2,
-      "type": 1,
-      "code": "L3",
-      "name": "Sütőtökkrémleves (pirított tökmaggal)",
-      "price": 990,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 260,
-      "components": [
-        {
-          "name": "Sütőtökkrémleves (pirított tökmaggal)",
-          "kcal": 260,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
-        }
-      ]
-    },
-    {
-      "id": "2:1:L4",
-      "day": 2,
-      "type": 1,
-      "code": "L4",
-      "name": "Bableves (füstölt csülökkel)",
-      "price": 1290,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 430,
-      "components": [
-        {
-          "name": "Bableves (füstölt csülökkel)",
-          "kcal": 430,
+          "name": "Karfiolleves (tejföllel)",
+          "kcal": 230,
           "kind": "soup",
           "photo": null,
           "allergens": [
@@ -1738,7 +1744,7 @@
             "milk",
             "celery"
           ],
-          "ingredients": "tarkabab, füstölt sertéscsülök, sárgarépa, zeller, tejföl, búzaliszt"
+          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
         }
       ]
     },
@@ -1747,6 +1753,181 @@
       "day": 2,
       "type": 1,
       "code": "F1",
+      "name": "Sertéspörkölt (tarhonyával)",
+      "price": 2590,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 840,
+      "components": [
+        {
+          "name": "Sertéspörkölt (tarhonyával)",
+          "kcal": 840,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg"
+          ],
+          "ingredients": "sertéslapocka, vöröshagyma, pirospaprika, tarhonya (búzaliszt, tojás)"
+        }
+      ]
+    },
+    {
+      "id": "2:1:F2",
+      "day": 2,
+      "type": 1,
+      "code": "F2",
+      "name": "Töltött paprika (főtt burgonyával)",
+      "price": 2290,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 690,
+      "components": [
+        {
+          "name": "Töltött paprika (főtt burgonyával)",
+          "kcal": 690,
+          "kind": "main",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
+        }
+      ]
+    },
+    {
+      "id": "2:1:F3",
+      "day": 2,
+      "type": 1,
+      "code": "F3",
+      "name": "Tökfőzelék (fasírttal)",
+      "price": 2090,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 640,
+      "components": [
+        {
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+        }
+      ]
+    },
+    {
+      "id": "2:1:F4",
+      "day": 2,
+      "type": 1,
+      "code": "F4",
+      "name": "Csirkés-brokkolis penne",
+      "price": 2190,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 650,
+      "components": [
+        {
+          "name": "Csirkés-brokkolis penne",
+          "kcal": 650,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
+        }
+      ]
+    },
+    {
+      "id": "2:1:F5",
+      "day": 2,
+      "type": 1,
+      "code": "F5",
+      "name": "Rántott sajt (rizzsel, tartármártással)",
+      "price": 2390,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 880,
+      "components": [
+        {
+          "name": "Rántott sajt (rizzsel, tartármártással)",
+          "kcal": 880,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk",
+            "mustard"
+          ],
+          "ingredients": "trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)"
+        }
+      ]
+    },
+    {
+      "id": "2:1:F6",
+      "day": 2,
+      "type": 1,
+      "code": "F6",
       "name": "Bolognai spagetti",
       "price": 2190,
       "cuisine": null,
@@ -1779,184 +1960,12 @@
       ]
     },
     {
-      "id": "2:1:F2",
-      "day": 2,
-      "type": 1,
-      "code": "F2",
-      "name": "Babgulyás",
-      "price": 2090,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 620,
-      "components": [
-        {
-          "name": "Babgulyás",
-          "kcal": 620,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "celery"
-          ],
-          "ingredients": "marhalábszár, tarkabab, burgonya, sárgarépa, zeller, csipetke (búzaliszt, tojás)"
-        }
-      ]
-    },
-    {
-      "id": "2:1:F3",
-      "day": 2,
-      "type": 1,
-      "code": "F3",
-      "name": "Rakott krumpli",
-      "price": 2190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 720,
-      "components": [
-        {
-          "name": "Rakott krumpli",
-          "kcal": 720,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "egg",
-            "milk"
-          ],
-          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
-        }
-      ]
-    },
-    {
-      "id": "2:1:F4",
-      "day": 2,
-      "type": 1,
-      "code": "F4",
-      "name": "Pulykamell (grillezett zöldségekkel)",
-      "price": 2590,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 470,
-      "components": [
-        {
-          "name": "Pulykamell (grillezett zöldségekkel)",
-          "kcal": 470,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
-        }
-      ]
-    },
-    {
-      "id": "2:1:F5",
-      "day": 2,
-      "type": 1,
-      "code": "F5",
-      "name": "Grillezett lazac (párolt zöldségekkel)",
-      "price": 3290,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 540,
-      "components": [
-        {
-          "name": "Grillezett lazac (párolt zöldségekkel)",
-          "kcal": 540,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "fish",
-            "milk"
-          ],
-          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
-        }
-      ]
-    },
-    {
-      "id": "2:1:F6",
-      "day": 2,
-      "type": 1,
-      "code": "F6",
-      "name": "Lecsó (kolbásszal, kenyérrel)",
-      "price": 1890,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 590,
-      "components": [
-        {
-          "name": "Lecsó (kolbásszal, kenyérrel)",
-          "kcal": 590,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten"
-          ],
-          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
-        }
-      ]
-    },
-    {
       "id": "2:1:VL1",
       "day": 2,
       "type": 1,
       "code": "VL1",
-      "name": "Sárgarépa-gyömbérkrémleves",
-      "price": 890,
+      "name": "Zöldséges gombaleves",
+      "price": 850,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -1970,15 +1979,17 @@
       "menuName": "Vega & vegán",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 220,
+      "kcal": 180,
       "components": [
         {
-          "name": "Sárgarépa-gyömbérkrémleves",
-          "kcal": 220,
+          "name": "Zöldséges gombaleves",
+          "kcal": 180,
           "kind": "soup",
           "photo": null,
-          "allergens": [],
-          "ingredients": "sárgarépa, gyömbér, vöröshagyma, kókusztej, napraforgóolaj"
+          "allergens": [
+            "celery"
+          ],
+          "ingredients": "csiperkegomba, sárgarépa, petrezselyemgyökér, zeller, kapor"
         }
       ]
     },
@@ -1987,38 +1998,6 @@
       "day": 2,
       "type": 1,
       "code": "VF1",
-      "name": "Babos chili (jázminrizzsel)",
-      "price": 2090,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": true,
-      "kind": "main",
-      "section": "Vega & vegán",
-      "groupId": "Vega & vegán",
-      "category": "Vega & vegán",
-      "menuName": "Vega & vegán",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 610,
-      "components": [
-        {
-          "name": "Babos chili (jázminrizzsel)",
-          "kcal": 610,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "vörösbab, kukorica, paprika, paradicsom, chili, jázminrizs"
-        }
-      ]
-    },
-    {
-      "id": "2:1:VF2",
-      "day": 2,
-      "type": 1,
-      "code": "VF2",
       "name": "Tofus zöldségragu (kölessel)",
       "price": 2190,
       "cuisine": null,
@@ -2046,6 +2025,40 @@
             "soy"
           ],
           "ingredients": "tofu (szójabab), cukkini, sárgarépa, paprika, köles, szójaszósz (búza)"
+        }
+      ]
+    },
+    {
+      "id": "2:1:VF2",
+      "day": 2,
+      "type": 1,
+      "code": "VF2",
+      "name": "Lencsefasírt (paradicsomos bulgurral)",
+      "price": 2090,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": false,
+      "kind": "main",
+      "section": "Vega & vegán",
+      "groupId": "Vega & vegán",
+      "category": "Vega & vegán",
+      "menuName": "Vega & vegán",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 590,
+      "components": [
+        {
+          "name": "Lencsefasírt (paradicsomos bulgurral)",
+          "kcal": 590,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten"
+          ],
+          "ingredients": "vöröslencse, zabpehely, bulgur (búza), paradicsom, petrezselyem"
         }
       ]
     },
@@ -2091,8 +2104,8 @@
       "day": 2,
       "type": 1,
       "code": "H2",
-      "name": "Franciasaláta",
-      "price": 1190,
+      "name": "Görög saláta",
+      "price": 1290,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -2106,18 +2119,17 @@
       "menuName": "Hidegkonyha",
       "pickerEligible": true,
       "course": "cold",
-      "kcal": 360,
+      "kcal": 260,
       "components": [
         {
-          "name": "Franciasaláta",
-          "kcal": 360,
+          "name": "Görög saláta",
+          "kcal": 260,
           "kind": "side",
           "photo": null,
           "allergens": [
-            "egg",
-            "mustard"
+            "milk"
           ],
-          "ingredients": "burgonya, sárgarépa, zöldborsó, csemegeuborka, majonéz (tojás, mustár)"
+          "ingredients": "paradicsom, uborka, lilahagyma, feta sajt, olívabogyó"
         }
       ]
     },
@@ -2126,7 +2138,7 @@
       "day": 2,
       "type": 1,
       "code": "S1",
-      "name": "Ecetes paprika",
+      "name": "Káposztasaláta",
       "price": 390,
       "cuisine": null,
       "weekend": false,
@@ -2141,17 +2153,17 @@
       "menuName": "Savanyúság",
       "pickerEligible": true,
       "course": "pickle",
-      "kcal": 35,
+      "kcal": 70,
       "components": [
         {
-          "name": "Ecetes paprika",
-          "kcal": 35,
+          "name": "Káposztasaláta",
+          "kcal": 70,
           "kind": "side",
           "photo": null,
           "allergens": [
             "sulfites"
           ],
-          "ingredients": "paprika, ecet, cukor, só, kén-dioxid"
+          "ingredients": "fejes káposzta, ecet, cukor, só, kén-dioxid"
         }
       ]
     },
@@ -2195,40 +2207,6 @@
       "day": 2,
       "type": 1,
       "code": "C1",
-      "name": "Teljes kiőrlésű cipó",
-      "price": 490,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": false,
-      "kind": "main",
-      "section": "Pékáru",
-      "groupId": "Pékáru",
-      "category": "Pékáru",
-      "menuName": "Pékáru",
-      "pickerEligible": true,
-      "course": "bread",
-      "kcal": 270,
-      "components": [
-        {
-          "name": "Teljes kiőrlésű cipó",
-          "kcal": 270,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten"
-          ],
-          "ingredients": "teljes kiőrlésű búzaliszt, rozsliszt, élesztő, só"
-        }
-      ]
-    },
-    {
-      "id": "2:1:C2",
-      "day": 2,
-      "type": 1,
-      "code": "C2",
       "name": "Burgonyás cipó",
       "price": 490,
       "cuisine": null,
@@ -2256,6 +2234,40 @@
             "milk"
           ],
           "ingredients": "búzaliszt, burgonyapehely, tej, élesztő"
+        }
+      ]
+    },
+    {
+      "id": "2:1:C2",
+      "day": 2,
+      "type": 1,
+      "code": "C2",
+      "name": "Teljes kiőrlésű cipó",
+      "price": 490,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": false,
+      "kind": "main",
+      "section": "Pékáru",
+      "groupId": "Pékáru",
+      "category": "Pékáru",
+      "menuName": "Pékáru",
+      "pickerEligible": true,
+      "course": "bread",
+      "kcal": 270,
+      "components": [
+        {
+          "name": "Teljes kiőrlésű cipó",
+          "kcal": 270,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten"
+          ],
+          "ingredients": "teljes kiőrlésű búzaliszt, rozsliszt, élesztő, só"
         }
       ]
     },
@@ -2300,40 +2312,6 @@
       "day": 2,
       "type": 1,
       "code": "D2",
-      "name": "Gyümölcsjoghurt",
-      "price": 590,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "dessert",
-      "section": "Desszertek",
-      "groupId": "Desszertek",
-      "category": "Desszertek",
-      "menuName": "Desszertek",
-      "pickerEligible": true,
-      "course": "dessert",
-      "kcal": 180,
-      "components": [
-        {
-          "name": "Gyümölcsjoghurt",
-          "kcal": 180,
-          "kind": "dessert",
-          "photo": null,
-          "allergens": [
-            "milk"
-          ],
-          "ingredients": "joghurt (tej), eper, cukor"
-        }
-      ]
-    },
-    {
-      "id": "2:1:D3",
-      "day": 2,
-      "type": 1,
-      "code": "D3",
       "name": "Almás pite",
       "price": 790,
       "cuisine": null,
@@ -2361,6 +2339,43 @@
             "milk"
           ],
           "ingredients": "alma, búzaliszt, vaj, cukor, fahéj"
+        }
+      ]
+    },
+    {
+      "id": "2:1:D3",
+      "day": 2,
+      "type": 1,
+      "code": "D3",
+      "name": "Somlói galuska",
+      "price": 990,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "dessert",
+      "section": "Desszertek",
+      "groupId": "Desszertek",
+      "category": "Desszertek",
+      "menuName": "Desszertek",
+      "pickerEligible": true,
+      "course": "dessert",
+      "kcal": 470,
+      "components": [
+        {
+          "name": "Somlói galuska",
+          "kcal": 470,
+          "kind": "dessert",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk",
+            "nuts"
+          ],
+          "ingredients": "piskóta (búzaliszt, tojás), dió, csokoládé, tejszín, mazsola"
         }
       ]
     },
@@ -2401,8 +2416,8 @@
       "day": 2,
       "type": 1,
       "code": "I2",
-      "name": "Narancslé",
-      "price": 590,
+      "name": "Szénsavmentes ásványvíz",
+      "price": 290,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -2416,15 +2431,15 @@
       "menuName": "Italok",
       "pickerEligible": false,
       "course": "drink",
-      "kcal": 140,
+      "kcal": 0,
       "components": [
         {
-          "name": "Narancslé",
-          "kcal": 140,
+          "name": "Szénsavmentes ásványvíz",
+          "kcal": 0,
           "kind": "side",
           "photo": null,
           "allergens": [],
-          "ingredients": "narancslé"
+          "ingredients": "természetes ásványvíz"
         }
       ]
     },
@@ -2433,8 +2448,8 @@
       "day": 3,
       "type": 1,
       "code": "A",
-      "name": "Brokkolikrémleves (sajtos pirítóssal) / Grillezett lazac (párolt zöldségekkel)",
-      "price": 3690,
+      "name": "Sütőtökkrémleves (pirított tökmaggal) / Rántott csirkemell (petrezselymes burgonyával)",
+      "price": 2990,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -2448,29 +2463,26 @@
       "menuName": "A menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 850,
+      "kcal": 1080,
       "components": [
         {
-          "name": "Brokkolikrémleves (sajtos pirítóssal)",
-          "kcal": 310,
+          "name": "Sütőtökkrémleves (pirított tökmaggal)",
+          "kcal": 260,
           "kind": "soup",
           "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
+          "allergens": [],
+          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
         },
         {
-          "name": "Grillezett lazac (párolt zöldségekkel)",
-          "kcal": 540,
+          "name": "Rántott csirkemell (petrezselymes burgonyával)",
+          "kcal": 820,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "fish",
-            "milk"
+            "gluten",
+            "egg"
           ],
-          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
+          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
         }
       ]
     },
@@ -2479,13 +2491,13 @@
       "day": 3,
       "type": 1,
       "code": "B",
-      "name": "Brokkolikrémleves (sajtos pirítóssal) / Mákos tészta",
-      "price": 2290,
+      "name": "Lencseleves (virslivel) / Paprikás csirke (nokedlivel)",
+      "price": 2990,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": "vegetarian",
+      "diet": null,
       "spicy": false,
       "kind": "menu",
       "section": "Menük",
@@ -2494,22 +2506,21 @@
       "menuName": "B menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1000,
+      "kcal": 1150,
       "components": [
         {
-          "name": "Brokkolikrémleves (sajtos pirítóssal)",
-          "kcal": 310,
+          "name": "Lencseleves (virslivel)",
+          "kcal": 390,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "gluten",
-            "milk"
+            "mustard"
           ],
-          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
+          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
         },
         {
-          "name": "Mákos tészta",
-          "kcal": 690,
+          "name": "Paprikás csirke (nokedlivel)",
+          "kcal": 760,
           "kind": "main",
           "photo": null,
           "allergens": [
@@ -2517,7 +2528,7 @@
             "egg",
             "milk"
           ],
-          "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
+          "ingredients": "csirkecomb, pirospaprika, tejföl, nokedli (búzaliszt, tojás)"
         }
       ]
     },
@@ -2526,8 +2537,8 @@
       "day": 3,
       "type": 1,
       "code": "C",
-      "name": "Zöldséges raguleves (csirkehússal) / Csirkés-brokkolis penne",
-      "price": 2790,
+      "name": "Brokkolikrémleves (sajtos pirítóssal) / Lecsó (kolbásszal, kenyérrel)",
+      "price": 2490,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -2541,28 +2552,28 @@
       "menuName": "C menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 940,
+      "kcal": 900,
       "components": [
         {
-          "name": "Zöldséges raguleves (csirkehússal)",
-          "kcal": 290,
+          "name": "Brokkolikrémleves (sajtos pirítóssal)",
+          "kcal": 310,
           "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "celery"
-          ],
-          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
-        },
-        {
-          "name": "Csirkés-brokkolis penne",
-          "kcal": 650,
-          "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
             "milk"
           ],
-          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
+          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
+        },
+        {
+          "name": "Lecsó (kolbásszal, kenyérrel)",
+          "kcal": 590,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten"
+          ],
+          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
         }
       ]
     },
@@ -2571,13 +2582,13 @@
       "day": 3,
       "type": 1,
       "code": "D",
-      "name": "Zöldborsóleves (galuskával) / Mákos tészta",
-      "price": 2190,
+      "name": "Gombakrémleves / Rakott krumpli",
+      "price": 2690,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": "vegetarian",
+      "diet": null,
       "spicy": false,
       "kind": "menu",
       "section": "Menük",
@@ -2586,31 +2597,29 @@
       "menuName": "D menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 900,
+      "kcal": 1000,
       "components": [
         {
-          "name": "Zöldborsóleves (galuskával)",
-          "kcal": 210,
+          "name": "Gombakrémleves",
+          "kcal": 280,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg",
             "milk"
           ],
-          "ingredients": "zöldborsó, sárgarépa, petrezselyem, galuska (búzaliszt, tojás), vaj"
+          "ingredients": "csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem"
         },
         {
-          "name": "Mákos tészta",
-          "kcal": 690,
+          "name": "Rakott krumpli",
+          "kcal": 720,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
             "egg",
             "milk"
           ],
-          "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
+          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
         }
       ]
     },
@@ -2619,8 +2628,8 @@
       "day": 3,
       "type": 1,
       "code": "Z10",
-      "name": "Rántotta (pirítóssal) / Sütőtökkrémleves (pirított tökmaggal) / Sajtos-tejfölös lasagne / Babgulyás",
-      "price": 5590,
+      "name": "Túrókrémes kifli / Bableves (füstölt csülökkel) / Sajtos-tejfölös lasagne / Pulykamell (grillezett zöldségekkel)",
+      "price": 6090,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -2634,7 +2643,74 @@
       "menuName": "Egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 2120,
+      "kcal": 2110,
+      "components": [
+        {
+          "name": "Túrókrémes kifli",
+          "kcal": 380,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
+        },
+        {
+          "name": "Bableves (füstölt csülökkel)",
+          "kcal": 430,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk",
+            "celery"
+          ],
+          "ingredients": "tarkabab, füstölt sertéscsülök, sárgarépa, zeller, tejföl, búzaliszt"
+        },
+        {
+          "name": "Sajtos-tejfölös lasagne",
+          "kcal": 830,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "lasagne tészta (búzaliszt, tojás), darált sertéshús, paradicsom, tejföl, trappista sajt"
+        },
+        {
+          "name": "Pulykamell (grillezett zöldségekkel)",
+          "kcal": 470,
+          "kind": "main",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
+        }
+      ]
+    },
+    {
+      "id": "3:1:Z11",
+      "day": 3,
+      "type": 1,
+      "code": "Z11",
+      "name": "Rántotta (pirítóssal) / Hideg meggyleves / Csirkés-brokkolis penne / Bolognai spagetti",
+      "price": 5590,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "Könnyű egész napos menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 2110,
       "components": [
         {
           "name": "Rántotta (pirítóssal)",
@@ -2649,106 +2725,37 @@
           "ingredients": "tojás, vaj, kenyér (búzaliszt), snidling"
         },
         {
-          "name": "Sütőtökkrémleves (pirított tökmaggal)",
-          "kcal": 260,
+          "name": "Hideg meggyleves",
+          "kcal": 270,
           "kind": "soup",
           "photo": null,
-          "allergens": [],
-          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
-        },
-        {
-          "name": "Sajtos-tejfölös lasagne",
-          "kcal": 830,
-          "kind": "main",
-          "photo": null,
           "allergens": [
-            "gluten",
-            "egg",
             "milk"
           ],
-          "ingredients": "lasagne tészta (búzaliszt, tojás), darált sertéshús, paradicsom, tejföl, trappista sajt"
+          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
         },
         {
-          "name": "Babgulyás",
-          "kcal": 620,
+          "name": "Csirkés-brokkolis penne",
+          "kcal": 650,
           "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "celery"
-          ],
-          "ingredients": "marhalábszár, tarkabab, burgonya, sárgarépa, zeller, csipetke (búzaliszt, tojás)"
-        }
-      ]
-    },
-    {
-      "id": "3:1:Z11",
-      "day": 3,
-      "type": 1,
-      "code": "Z11",
-      "name": "Túrókrémes kifli / Karfiolleves (tejföllel) / Sajtos-tejfölös lasagne / Zöldséges rizottó (sajttal)",
-      "price": 5290,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "Könnyű egész napos menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 2050,
-      "components": [
-        {
-          "name": "Túrókrémes kifli",
-          "kcal": 380,
-          "kind": "side",
           "photo": null,
           "allergens": [
             "gluten",
             "milk"
           ],
-          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
+          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
         },
         {
-          "name": "Karfiolleves (tejföllel)",
-          "kcal": 230,
-          "kind": "soup",
+          "name": "Bolognai spagetti",
+          "kcal": 780,
+          "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
             "milk",
             "celery"
           ],
-          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
-        },
-        {
-          "name": "Sajtos-tejfölös lasagne",
-          "kcal": 830,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "milk"
-          ],
-          "ingredients": "lasagne tészta (búzaliszt, tojás), darált sertéshús, paradicsom, tejföl, trappista sajt"
-        },
-        {
-          "name": "Zöldséges rizottó (sajttal)",
-          "kcal": 610,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "milk",
-            "sulfites"
-          ],
-          "ingredients": "rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor"
+          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
         }
       ]
     },
@@ -2757,41 +2764,6 @@
       "day": 3,
       "type": 1,
       "code": "R1",
-      "name": "Túrókrémes kifli",
-      "price": 890,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "main",
-      "section": "Reggeli",
-      "groupId": "Reggeli",
-      "category": "Reggeli",
-      "menuName": "Reggeli",
-      "pickerEligible": true,
-      "course": "breakfast",
-      "kcal": 380,
-      "components": [
-        {
-          "name": "Túrókrémes kifli",
-          "kcal": 380,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
-        }
-      ]
-    },
-    {
-      "id": "3:1:R2",
-      "day": 3,
-      "type": 1,
-      "code": "R2",
       "name": "Rántotta (pirítóssal)",
       "price": 1090,
       "cuisine": null,
@@ -2824,17 +2796,52 @@
       ]
     },
     {
-      "id": "3:1:L1",
+      "id": "3:1:R2",
       "day": 3,
       "type": 1,
-      "code": "L1",
-      "name": "Gombakrémleves",
+      "code": "R2",
+      "name": "Zabkása (áfonyával)",
       "price": 990,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
       "diet": "vegetarian",
+      "spicy": false,
+      "kind": "main",
+      "section": "Reggeli",
+      "groupId": "Reggeli",
+      "category": "Reggeli",
+      "menuName": "Reggeli",
+      "pickerEligible": true,
+      "course": "breakfast",
+      "kcal": 340,
+      "components": [
+        {
+          "name": "Zabkása (áfonyával)",
+          "kcal": 340,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "zabpehely, tej, áfonya, méz"
+        }
+      ]
+    },
+    {
+      "id": "3:1:L1",
+      "day": 3,
+      "type": 1,
+      "code": "L1",
+      "name": "Paradicsomleves (betűtésztával)",
+      "price": 850,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
       "spicy": false,
       "kind": "soup",
       "section": "Levesek",
@@ -2843,18 +2850,18 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 280,
+      "kcal": 190,
       "components": [
         {
-          "name": "Gombakrémleves",
-          "kcal": 280,
+          "name": "Paradicsomleves (betűtésztával)",
+          "kcal": 190,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
-            "milk"
+            "celery"
           ],
-          "ingredients": "csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem"
+          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
         }
       ]
     },
@@ -2863,13 +2870,13 @@
       "day": 3,
       "type": 1,
       "code": "L2",
-      "name": "Hideg meggyleves",
-      "price": 1090,
+      "name": "Sütőtökkrémleves (pirított tökmaggal)",
+      "price": 990,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": "vegetarian",
+      "diet": "vegan",
       "spicy": false,
       "kind": "soup",
       "section": "Levesek",
@@ -2878,17 +2885,15 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 270,
+      "kcal": 260,
       "components": [
         {
-          "name": "Hideg meggyleves",
-          "kcal": 270,
+          "name": "Sütőtökkrémleves (pirított tökmaggal)",
+          "kcal": 260,
           "kind": "soup",
           "photo": null,
-          "allergens": [
-            "milk"
-          ],
-          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
+          "allergens": [],
+          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
         }
       ]
     },
@@ -2897,8 +2902,8 @@
       "day": 3,
       "type": 1,
       "code": "L3",
-      "name": "Csontleves (cérnametélttel, zöldségekkel)",
-      "price": 950,
+      "name": "Zöldséges raguleves (csirkehússal)",
+      "price": 1150,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -2912,19 +2917,17 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 240,
+      "kcal": 290,
       "components": [
         {
-          "name": "Csontleves (cérnametélttel, zöldségekkel)",
-          "kcal": 240,
+          "name": "Zöldséges raguleves (csirkehússal)",
+          "kcal": 290,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "gluten",
-            "egg",
             "celery"
           ],
-          "ingredients": "sertéscsont, sárgarépa, zeller, cérnametélt (búzaliszt, tojás)"
+          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
         }
       ]
     },
@@ -2933,13 +2936,13 @@
       "day": 3,
       "type": 1,
       "code": "L4",
-      "name": "Karfiolleves (tejföllel)",
-      "price": 920,
+      "name": "Krumplileves (kolbásszal)",
+      "price": 1090,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": "vegetarian",
+      "diet": null,
       "spicy": false,
       "kind": "soup",
       "section": "Levesek",
@@ -2948,19 +2951,18 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 230,
+      "kcal": 350,
       "components": [
         {
-          "name": "Karfiolleves (tejföllel)",
-          "kcal": 230,
+          "name": "Krumplileves (kolbásszal)",
+          "kcal": 350,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "gluten",
             "milk",
             "celery"
           ],
-          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
+          "ingredients": "burgonya, füstölt kolbász, pirospaprika, tejföl, zeller"
         }
       ]
     },
@@ -2969,8 +2971,8 @@
       "day": 3,
       "type": 1,
       "code": "F1",
-      "name": "Bolognai spagetti",
-      "price": 2190,
+      "name": "Grillezett lazac (párolt zöldségekkel)",
+      "price": 3290,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -2984,19 +2986,18 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 780,
+      "kcal": 540,
       "components": [
         {
-          "name": "Bolognai spagetti",
-          "kcal": 780,
+          "name": "Grillezett lazac (párolt zöldségekkel)",
+          "kcal": 540,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
-            "milk",
-            "celery"
+            "fish",
+            "milk"
           ],
-          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
+          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
         }
       ]
     },
@@ -3005,6 +3006,76 @@
       "day": 3,
       "type": 1,
       "code": "F2",
+      "name": "Lecsó (kolbásszal, kenyérrel)",
+      "price": 1890,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 590,
+      "components": [
+        {
+          "name": "Lecsó (kolbásszal, kenyérrel)",
+          "kcal": 590,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten"
+          ],
+          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
+        }
+      ]
+    },
+    {
+      "id": "3:1:F3",
+      "day": 3,
+      "type": 1,
+      "code": "F3",
+      "name": "Mákos tészta",
+      "price": 1690,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 690,
+      "components": [
+        {
+          "name": "Mákos tészta",
+          "kcal": 690,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
+        }
+      ]
+    },
+    {
+      "id": "3:1:F4",
+      "day": 3,
+      "type": 1,
+      "code": "F4",
       "name": "Töltött paprika (főtt burgonyával)",
       "price": 2290,
       "cuisine": null,
@@ -3033,12 +3104,12 @@
       ]
     },
     {
-      "id": "3:1:F3",
+      "id": "3:1:F5",
       "day": 3,
       "type": 1,
-      "code": "F3",
-      "name": "Paprikás csirke (nokedlivel)",
-      "price": 2390,
+      "code": "F5",
+      "name": "Babgulyás",
+      "price": 2090,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -3052,86 +3123,19 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 760,
+      "kcal": 620,
       "components": [
         {
-          "name": "Paprikás csirke (nokedlivel)",
-          "kcal": 760,
+          "name": "Babgulyás",
+          "kcal": 620,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
             "egg",
-            "milk"
+            "celery"
           ],
-          "ingredients": "csirkecomb, pirospaprika, tejföl, nokedli (búzaliszt, tojás)"
-        }
-      ]
-    },
-    {
-      "id": "3:1:F4",
-      "day": 3,
-      "type": 1,
-      "code": "F4",
-      "name": "Pulykamell (grillezett zöldségekkel)",
-      "price": 2590,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 470,
-      "components": [
-        {
-          "name": "Pulykamell (grillezett zöldségekkel)",
-          "kcal": 470,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
-        }
-      ]
-    },
-    {
-      "id": "3:1:F5",
-      "day": 3,
-      "type": 1,
-      "code": "F5",
-      "name": "Rántott csirkemell (petrezselymes burgonyával)",
-      "price": 2490,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 820,
-      "components": [
-        {
-          "name": "Rántott csirkemell (petrezselymes burgonyával)",
-          "kcal": 820,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg"
-          ],
-          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
+          "ingredients": "marhalábszár, tarkabab, burgonya, sárgarépa, zeller, csipetke (búzaliszt, tojás)"
         }
       ]
     },
@@ -3140,7 +3144,7 @@
       "day": 3,
       "type": 1,
       "code": "F6",
-      "name": "Csirkés-brokkolis penne",
+      "name": "Rakott krumpli",
       "price": 2190,
       "cuisine": null,
       "weekend": false,
@@ -3155,18 +3159,18 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 650,
+      "kcal": 720,
       "components": [
         {
-          "name": "Csirkés-brokkolis penne",
-          "kcal": 650,
+          "name": "Rakott krumpli",
+          "kcal": 720,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
+          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
         }
       ]
     },
@@ -3207,7 +3211,39 @@
       "day": 3,
       "type": 1,
       "code": "VF1",
-      "name": "Tofus zöldségragu (kölessel)",
+      "name": "Babos chili (jázminrizzsel)",
+      "price": 2090,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": true,
+      "kind": "main",
+      "section": "Vega & vegán",
+      "groupId": "Vega & vegán",
+      "category": "Vega & vegán",
+      "menuName": "Vega & vegán",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 610,
+      "components": [
+        {
+          "name": "Babos chili (jázminrizzsel)",
+          "kcal": 610,
+          "kind": "main",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "vörösbab, kukorica, paprika, paradicsom, chili, jázminrizs"
+        }
+      ]
+    },
+    {
+      "id": "3:1:VF2",
+      "day": 3,
+      "type": 1,
+      "code": "VF2",
+      "name": "Csicseriborsó-curry (barna rizzsel)",
       "price": 2190,
       "cuisine": null,
       "weekend": false,
@@ -3222,54 +3258,15 @@
       "menuName": "Vega & vegán",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 520,
+      "kcal": 560,
       "components": [
         {
-          "name": "Tofus zöldségragu (kölessel)",
-          "kcal": 520,
+          "name": "Csicseriborsó-curry (barna rizzsel)",
+          "kcal": 560,
           "kind": "main",
           "photo": null,
-          "allergens": [
-            "gluten",
-            "soy"
-          ],
-          "ingredients": "tofu (szójabab), cukkini, sárgarépa, paprika, köles, szójaszósz (búza)"
-        }
-      ]
-    },
-    {
-      "id": "3:1:VF2",
-      "day": 3,
-      "type": 1,
-      "code": "VF2",
-      "name": "Mogyorós pirított rizstészta",
-      "price": 2190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": true,
-      "kind": "main",
-      "section": "Vega & vegán",
-      "groupId": "Vega & vegán",
-      "category": "Vega & vegán",
-      "menuName": "Vega & vegán",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 680,
-      "components": [
-        {
-          "name": "Mogyorós pirított rizstészta",
-          "kcal": 680,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "peanut",
-            "soy"
-          ],
-          "ingredients": "rizstészta, földimogyoró, brokkoli, sárgarépa, szójaszósz (szójabab, búza), chili"
+          "allergens": [],
+          "ingredients": "csicseriborsó, kókusztej, paradicsom, spenót, curry, barna rizs"
         }
       ]
     },
@@ -3312,13 +3309,13 @@
       "day": 3,
       "type": 1,
       "code": "H2",
-      "name": "Franciasaláta",
-      "price": 1190,
+      "name": "Tonhalas tésztasaláta",
+      "price": 1390,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": "vegetarian",
+      "diet": null,
       "spicy": false,
       "kind": "main",
       "section": "Hidegkonyha",
@@ -3327,18 +3324,20 @@
       "menuName": "Hidegkonyha",
       "pickerEligible": true,
       "course": "cold",
-      "kcal": 360,
+      "kcal": 420,
       "components": [
         {
-          "name": "Franciasaláta",
-          "kcal": 360,
+          "name": "Tonhalas tésztasaláta",
+          "kcal": 420,
           "kind": "side",
           "photo": null,
           "allergens": [
+            "gluten",
             "egg",
+            "fish",
             "mustard"
           ],
-          "ingredients": "burgonya, sárgarépa, zöldborsó, csemegeuborka, majonéz (tojás, mustár)"
+          "ingredients": "tészta (durumbúzadara), tonhal, kukorica, majonéz (tojás, mustár)"
         }
       ]
     },
@@ -3381,7 +3380,7 @@
       "day": 3,
       "type": 1,
       "code": "S2",
-      "name": "Káposztasaláta",
+      "name": "Csemegeuborka",
       "price": 390,
       "cuisine": null,
       "weekend": false,
@@ -3396,17 +3395,18 @@
       "menuName": "Savanyúság",
       "pickerEligible": true,
       "course": "pickle",
-      "kcal": 70,
+      "kcal": 40,
       "components": [
         {
-          "name": "Káposztasaláta",
-          "kcal": 70,
+          "name": "Csemegeuborka",
+          "kcal": 40,
           "kind": "side",
           "photo": null,
           "allergens": [
+            "mustard",
             "sulfites"
           ],
-          "ingredients": "fejes káposzta, ecet, cukor, só, kén-dioxid"
+          "ingredients": "uborka, ecet, cukor, kapor, mustármag, kén-dioxid"
         }
       ]
     },
@@ -3484,7 +3484,7 @@
       "day": 3,
       "type": 1,
       "code": "D1",
-      "name": "Túrós rétes",
+      "name": "Almás pite",
       "price": 790,
       "cuisine": null,
       "weekend": false,
@@ -3499,19 +3499,18 @@
       "menuName": "Desszertek",
       "pickerEligible": true,
       "course": "dessert",
-      "kcal": 330,
+      "kcal": 380,
       "components": [
         {
-          "name": "Túrós rétes",
-          "kcal": 330,
+          "name": "Almás pite",
+          "kcal": 380,
           "kind": "dessert",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg",
             "milk"
           ],
-          "ingredients": "túró, búzaliszt, tojás, cukor, mazsola"
+          "ingredients": "alma, búzaliszt, vaj, cukor, fahéj"
         }
       ]
     },
@@ -3556,8 +3555,8 @@
       "day": 3,
       "type": 1,
       "code": "D3",
-      "name": "Somlói galuska",
-      "price": 990,
+      "name": "Gyümölcsjoghurt",
+      "price": 590,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -3571,20 +3570,17 @@
       "menuName": "Desszertek",
       "pickerEligible": true,
       "course": "dessert",
-      "kcal": 470,
+      "kcal": 180,
       "components": [
         {
-          "name": "Somlói galuska",
-          "kcal": 470,
+          "name": "Gyümölcsjoghurt",
+          "kcal": 180,
           "kind": "dessert",
           "photo": null,
           "allergens": [
-            "gluten",
-            "egg",
-            "milk",
-            "nuts"
+            "milk"
           ],
-          "ingredients": "piskóta (búzaliszt, tojás), dió, csokoládé, tejszín, mazsola"
+          "ingredients": "joghurt (tej), eper, cukor"
         }
       ]
     },
@@ -3657,6 +3653,145 @@
       "day": 4,
       "type": 1,
       "code": "A",
+      "name": "Zöldborsóleves (galuskával) / Csirkés-brokkolis penne",
+      "price": 2590,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "A menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 860,
+      "components": [
+        {
+          "name": "Zöldborsóleves (galuskával)",
+          "kcal": 210,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "zöldborsó, sárgarépa, petrezselyem, galuska (búzaliszt, tojás), vaj"
+        },
+        {
+          "name": "Csirkés-brokkolis penne",
+          "kcal": 650,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
+        }
+      ]
+    },
+    {
+      "id": "4:1:B",
+      "day": 4,
+      "type": 1,
+      "code": "B",
+      "name": "Bableves (füstölt csülökkel) / Lecsó (kolbásszal, kenyérrel)",
+      "price": 2690,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "B menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 1020,
+      "components": [
+        {
+          "name": "Bableves (füstölt csülökkel)",
+          "kcal": 430,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk",
+            "celery"
+          ],
+          "ingredients": "tarkabab, füstölt sertéscsülök, sárgarépa, zeller, tejföl, búzaliszt"
+        },
+        {
+          "name": "Lecsó (kolbásszal, kenyérrel)",
+          "kcal": 590,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten"
+          ],
+          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
+        }
+      ]
+    },
+    {
+      "id": "4:1:C",
+      "day": 4,
+      "type": 1,
+      "code": "C",
+      "name": "Zöldséges raguleves (csirkehússal) / Sajtos-tejfölös lasagne",
+      "price": 2990,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "C menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 1120,
+      "components": [
+        {
+          "name": "Zöldséges raguleves (csirkehússal)",
+          "kcal": 290,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "celery"
+          ],
+          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
+        },
+        {
+          "name": "Sajtos-tejfölös lasagne",
+          "kcal": 830,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "lasagne tészta (búzaliszt, tojás), darált sertéshús, paradicsom, tejföl, trappista sajt"
+        }
+      ]
+    },
+    {
+      "id": "4:1:D",
+      "day": 4,
+      "type": 1,
+      "code": "D",
       "name": "Hideg meggyleves / Zöldséges rizottó (sajttal)",
       "price": 2690,
       "cuisine": null,
@@ -3669,7 +3804,7 @@
       "section": "Menük",
       "groupId": "Menük",
       "category": "Menük",
-      "menuName": "A menü",
+      "menuName": "D menü",
       "pickerEligible": true,
       "course": null,
       "kcal": 880,
@@ -3698,147 +3833,12 @@
       ]
     },
     {
-      "id": "4:1:B",
-      "day": 4,
-      "type": 1,
-      "code": "B",
-      "name": "Zöldséges raguleves (csirkehússal) / Paprikás csirke (nokedlivel)",
-      "price": 2990,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "B menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 1050,
-      "components": [
-        {
-          "name": "Zöldséges raguleves (csirkehússal)",
-          "kcal": 290,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "celery"
-          ],
-          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
-        },
-        {
-          "name": "Paprikás csirke (nokedlivel)",
-          "kcal": 760,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "milk"
-          ],
-          "ingredients": "csirkecomb, pirospaprika, tejföl, nokedli (búzaliszt, tojás)"
-        }
-      ]
-    },
-    {
-      "id": "4:1:C",
-      "day": 4,
-      "type": 1,
-      "code": "C",
-      "name": "Brokkolikrémleves (sajtos pirítóssal) / Pulykamell (grillezett zöldségekkel)",
-      "price": 3090,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "C menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 780,
-      "components": [
-        {
-          "name": "Brokkolikrémleves (sajtos pirítóssal)",
-          "kcal": 310,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
-        },
-        {
-          "name": "Pulykamell (grillezett zöldségekkel)",
-          "kcal": 470,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
-        }
-      ]
-    },
-    {
-      "id": "4:1:D",
-      "day": 4,
-      "type": 1,
-      "code": "D",
-      "name": "Hideg meggyleves / Bolognai spagetti",
-      "price": 2790,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "D menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 1050,
-      "components": [
-        {
-          "name": "Hideg meggyleves",
-          "kcal": 270,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "milk"
-          ],
-          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
-        },
-        {
-          "name": "Bolognai spagetti",
-          "kcal": 780,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk",
-            "celery"
-          ],
-          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
-        }
-      ]
-    },
-    {
       "id": "4:1:Z10",
       "day": 4,
       "type": 1,
       "code": "Z10",
-      "name": "Sonkás-sajtos melegszendvics / Paradicsomleves (betűtésztával) / Rántott csirkemell (petrezselymes burgonyával) / Rántott sajt (rizzsel, tartármártással)",
-      "price": 5890,
+      "name": "Zabkása (áfonyával) / Gombakrémleves / Grillezett lazac (párolt zöldségekkel) / Tökfőzelék (fasírttal)",
+      "price": 6290,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -3852,77 +3852,7 @@
       "menuName": "Egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 2340,
-      "components": [
-        {
-          "name": "Sonkás-sajtos melegszendvics",
-          "kcal": 450,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "kenyér (búzaliszt), sertéssonka, trappista sajt, vaj"
-        },
-        {
-          "name": "Paradicsomleves (betűtésztával)",
-          "kcal": 190,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "celery"
-          ],
-          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
-        },
-        {
-          "name": "Rántott csirkemell (petrezselymes burgonyával)",
-          "kcal": 820,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg"
-          ],
-          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
-        },
-        {
-          "name": "Rántott sajt (rizzsel, tartármártással)",
-          "kcal": 880,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "milk",
-            "mustard"
-          ],
-          "ingredients": "trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)"
-        }
-      ]
-    },
-    {
-      "id": "4:1:Z11",
-      "day": 4,
-      "type": 1,
-      "code": "Z11",
-      "name": "Zabkása (áfonyával) / Paradicsomleves (betűtésztával) / Lecsó (kolbásszal, kenyérrel) / Bolognai spagetti",
-      "price": 4990,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "Könnyű egész napos menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 1900,
+      "kcal": 1800,
       "components": [
         {
           "name": "Zabkása (áfonyával)",
@@ -3936,15 +3866,83 @@
           "ingredients": "zabpehely, tej, áfonya, méz"
         },
         {
-          "name": "Paradicsomleves (betűtésztával)",
-          "kcal": 190,
+          "name": "Gombakrémleves",
+          "kcal": 280,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
-            "celery"
+            "milk"
           ],
-          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
+          "ingredients": "csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem"
+        },
+        {
+          "name": "Grillezett lazac (párolt zöldségekkel)",
+          "kcal": 540,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "fish",
+            "milk"
+          ],
+          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
+        },
+        {
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+        }
+      ]
+    },
+    {
+      "id": "4:1:Z11",
+      "day": 4,
+      "type": 1,
+      "code": "Z11",
+      "name": "Sonkás-sajtos melegszendvics / Hideg meggyleves / Lecsó (kolbásszal, kenyérrel) / Grillezett lazac (párolt zöldségekkel)",
+      "price": 6290,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "Könnyű egész napos menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 1850,
+      "components": [
+        {
+          "name": "Sonkás-sajtos melegszendvics",
+          "kcal": 450,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "kenyér (búzaliszt), sertéssonka, trappista sajt, vaj"
+        },
+        {
+          "name": "Hideg meggyleves",
+          "kcal": 270,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "milk"
+          ],
+          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
         },
         {
           "name": "Lecsó (kolbásszal, kenyérrel)",
@@ -3957,16 +3955,15 @@
           "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
         },
         {
-          "name": "Bolognai spagetti",
-          "kcal": 780,
+          "name": "Grillezett lazac (párolt zöldségekkel)",
+          "kcal": 540,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
-            "milk",
-            "celery"
+            "fish",
+            "milk"
           ],
-          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
+          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
         }
       ]
     },
@@ -3975,42 +3972,6 @@
       "day": 4,
       "type": 1,
       "code": "R1",
-      "name": "Rántotta (pirítóssal)",
-      "price": 1090,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "main",
-      "section": "Reggeli",
-      "groupId": "Reggeli",
-      "category": "Reggeli",
-      "menuName": "Reggeli",
-      "pickerEligible": true,
-      "course": "breakfast",
-      "kcal": 410,
-      "components": [
-        {
-          "name": "Rántotta (pirítóssal)",
-          "kcal": 410,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "milk"
-          ],
-          "ingredients": "tojás, vaj, kenyér (búzaliszt), snidling"
-        }
-      ]
-    },
-    {
-      "id": "4:1:R2",
-      "day": 4,
-      "type": 1,
-      "code": "R2",
       "name": "Túrókrémes kifli",
       "price": 890,
       "cuisine": null,
@@ -4042,118 +4003,47 @@
       ]
     },
     {
+      "id": "4:1:R2",
+      "day": 4,
+      "type": 1,
+      "code": "R2",
+      "name": "Sonkás-sajtos melegszendvics",
+      "price": 1190,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Reggeli",
+      "groupId": "Reggeli",
+      "category": "Reggeli",
+      "menuName": "Reggeli",
+      "pickerEligible": true,
+      "course": "breakfast",
+      "kcal": 450,
+      "components": [
+        {
+          "name": "Sonkás-sajtos melegszendvics",
+          "kcal": 450,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "kenyér (búzaliszt), sertéssonka, trappista sajt, vaj"
+        }
+      ]
+    },
+    {
       "id": "4:1:L1",
       "day": 4,
       "type": 1,
       "code": "L1",
-      "name": "Zöldséges raguleves (csirkehússal)",
-      "price": 1150,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 290,
-      "components": [
-        {
-          "name": "Zöldséges raguleves (csirkehússal)",
-          "kcal": 290,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "celery"
-          ],
-          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
-        }
-      ]
-    },
-    {
-      "id": "4:1:L2",
-      "day": 4,
-      "type": 1,
-      "code": "L2",
-      "name": "Csontleves (cérnametélttel, zöldségekkel)",
-      "price": 950,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 240,
-      "components": [
-        {
-          "name": "Csontleves (cérnametélttel, zöldségekkel)",
-          "kcal": 240,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "celery"
-          ],
-          "ingredients": "sertéscsont, sárgarépa, zeller, cérnametélt (búzaliszt, tojás)"
-        }
-      ]
-    },
-    {
-      "id": "4:1:L3",
-      "day": 4,
-      "type": 1,
-      "code": "L3",
-      "name": "Bableves (füstölt csülökkel)",
-      "price": 1290,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 430,
-      "components": [
-        {
-          "name": "Bableves (füstölt csülökkel)",
-          "kcal": 430,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk",
-            "celery"
-          ],
-          "ingredients": "tarkabab, füstölt sertéscsülök, sárgarépa, zeller, tejföl, búzaliszt"
-        }
-      ]
-    },
-    {
-      "id": "4:1:L4",
-      "day": 4,
-      "type": 1,
-      "code": "L4",
-      "name": "Sütőtökkrémleves (pirított tökmaggal)",
-      "price": 990,
+      "name": "Paradicsomleves (betűtésztával)",
+      "price": 850,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -4167,15 +4057,122 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 260,
+      "kcal": 190,
       "components": [
         {
-          "name": "Sütőtökkrémleves (pirított tökmaggal)",
-          "kcal": 260,
+          "name": "Paradicsomleves (betűtésztával)",
+          "kcal": 190,
           "kind": "soup",
           "photo": null,
-          "allergens": [],
-          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
+          "allergens": [
+            "gluten",
+            "celery"
+          ],
+          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
+        }
+      ]
+    },
+    {
+      "id": "4:1:L2",
+      "day": 4,
+      "type": 1,
+      "code": "L2",
+      "name": "Hideg meggyleves",
+      "price": 1090,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 270,
+      "components": [
+        {
+          "name": "Hideg meggyleves",
+          "kcal": 270,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "milk"
+          ],
+          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
+        }
+      ]
+    },
+    {
+      "id": "4:1:L3",
+      "day": 4,
+      "type": 1,
+      "code": "L3",
+      "name": "Zöldborsóleves (galuskával)",
+      "price": 890,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 210,
+      "components": [
+        {
+          "name": "Zöldborsóleves (galuskával)",
+          "kcal": 210,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "zöldborsó, sárgarépa, petrezselyem, galuska (búzaliszt, tojás), vaj"
+        }
+      ]
+    },
+    {
+      "id": "4:1:L4",
+      "day": 4,
+      "type": 1,
+      "code": "L4",
+      "name": "Lencseleves (virslivel)",
+      "price": 1190,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 390,
+      "components": [
+        {
+          "name": "Lencseleves (virslivel)",
+          "kcal": 390,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "mustard"
+          ],
+          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
         }
       ]
     },
@@ -4184,41 +4181,6 @@
       "day": 4,
       "type": 1,
       "code": "F1",
-      "name": "Rakott krumpli",
-      "price": 2190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 720,
-      "components": [
-        {
-          "name": "Rakott krumpli",
-          "kcal": 720,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "egg",
-            "milk"
-          ],
-          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
-        }
-      ]
-    },
-    {
-      "id": "4:1:F2",
-      "day": 4,
-      "type": 1,
-      "code": "F2",
       "name": "Sajtos-tejfölös lasagne",
       "price": 2390,
       "cuisine": null,
@@ -4251,11 +4213,47 @@
       ]
     },
     {
+      "id": "4:1:F2",
+      "day": 4,
+      "type": 1,
+      "code": "F2",
+      "name": "Mákos tészta",
+      "price": 1690,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 690,
+      "components": [
+        {
+          "name": "Mákos tészta",
+          "kcal": 690,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
+        }
+      ]
+    },
+    {
       "id": "4:1:F3",
       "day": 4,
       "type": 1,
       "code": "F3",
-      "name": "Csirkés-brokkolis penne",
+      "name": "Rakott krumpli",
       "price": 2190,
       "cuisine": null,
       "weekend": false,
@@ -4270,18 +4268,18 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 650,
+      "kcal": 720,
       "components": [
         {
-          "name": "Csirkés-brokkolis penne",
-          "kcal": 650,
+          "name": "Rakott krumpli",
+          "kcal": 720,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
+          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
         }
       ]
     },
@@ -4290,43 +4288,8 @@
       "day": 4,
       "type": 1,
       "code": "F4",
-      "name": "Zöldséges rizottó (sajttal)",
-      "price": 2090,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 610,
-      "components": [
-        {
-          "name": "Zöldséges rizottó (sajttal)",
-          "kcal": 610,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "milk",
-            "sulfites"
-          ],
-          "ingredients": "rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor"
-        }
-      ]
-    },
-    {
-      "id": "4:1:F5",
-      "day": 4,
-      "type": 1,
-      "code": "F5",
-      "name": "Lecsó (kolbásszal, kenyérrel)",
-      "price": 1890,
+      "name": "Töltött paprika (főtt burgonyával)",
+      "price": 2290,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -4340,32 +4303,30 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 590,
+      "kcal": 690,
       "components": [
         {
-          "name": "Lecsó (kolbásszal, kenyérrel)",
-          "kcal": 590,
+          "name": "Töltött paprika (főtt burgonyával)",
+          "kcal": 690,
           "kind": "main",
           "photo": null,
-          "allergens": [
-            "gluten"
-          ],
-          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
+          "allergens": [],
+          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
         }
       ]
     },
     {
-      "id": "4:1:F6",
+      "id": "4:1:F5",
       "day": 4,
       "type": 1,
-      "code": "F6",
-      "name": "Rántott sajt (rizzsel, tartármártással)",
-      "price": 2390,
+      "code": "F5",
+      "name": "Tökfőzelék (fasírttal)",
+      "price": 2090,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": "vegetarian",
+      "diet": null,
       "spicy": false,
       "kind": "main",
       "section": "Főételek",
@@ -4374,20 +4335,54 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 880,
+      "kcal": 640,
       "components": [
         {
-          "name": "Rántott sajt (rizzsel, tartármártással)",
-          "kcal": 880,
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
             "egg",
-            "milk",
-            "mustard"
+            "milk"
           ],
-          "ingredients": "trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)"
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+        }
+      ]
+    },
+    {
+      "id": "4:1:F6",
+      "day": 4,
+      "type": 1,
+      "code": "F6",
+      "name": "Rántott csirkemell (petrezselymes burgonyával)",
+      "price": 2490,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 820,
+      "components": [
+        {
+          "name": "Rántott csirkemell (petrezselymes burgonyával)",
+          "kcal": 820,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg"
+          ],
+          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
         }
       ]
     },
@@ -4396,8 +4391,8 @@
       "day": 4,
       "type": 1,
       "code": "VL1",
-      "name": "Zöldséges gombaleves",
-      "price": 850,
+      "name": "Sárgarépa-gyömbérkrémleves",
+      "price": 890,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -4411,17 +4406,15 @@
       "menuName": "Vega & vegán",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 180,
+      "kcal": 220,
       "components": [
         {
-          "name": "Zöldséges gombaleves",
-          "kcal": 180,
+          "name": "Sárgarépa-gyömbérkrémleves",
+          "kcal": 220,
           "kind": "soup",
           "photo": null,
-          "allergens": [
-            "celery"
-          ],
-          "ingredients": "csiperkegomba, sárgarépa, petrezselyemgyökér, zeller, kapor"
+          "allergens": [],
+          "ingredients": "sárgarépa, gyömbér, vöröshagyma, kókusztej, napraforgóolaj"
         }
       ]
     },
@@ -4430,14 +4423,14 @@
       "day": 4,
       "type": 1,
       "code": "VF1",
-      "name": "Mogyorós pirított rizstészta",
+      "name": "Csicseriborsó-curry (barna rizzsel)",
       "price": 2190,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
       "diet": "vegan",
-      "spicy": true,
+      "spicy": false,
       "kind": "main",
       "section": "Vega & vegán",
       "groupId": "Vega & vegán",
@@ -4445,19 +4438,15 @@
       "menuName": "Vega & vegán",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 680,
+      "kcal": 560,
       "components": [
         {
-          "name": "Mogyorós pirított rizstészta",
-          "kcal": 680,
+          "name": "Csicseriborsó-curry (barna rizzsel)",
+          "kcal": 560,
           "kind": "main",
           "photo": null,
-          "allergens": [
-            "gluten",
-            "peanut",
-            "soy"
-          ],
-          "ingredients": "rizstészta, földimogyoró, brokkoli, sárgarépa, szójaszósz (szójabab, búza), chili"
+          "allergens": [],
+          "ingredients": "csicseriborsó, kókusztej, paradicsom, spenót, curry, barna rizs"
         }
       ]
     },
@@ -4710,6 +4699,41 @@
       "day": 4,
       "type": 1,
       "code": "D1",
+      "name": "Almás pite",
+      "price": 790,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "dessert",
+      "section": "Desszertek",
+      "groupId": "Desszertek",
+      "category": "Desszertek",
+      "menuName": "Desszertek",
+      "pickerEligible": true,
+      "course": "dessert",
+      "kcal": 380,
+      "components": [
+        {
+          "name": "Almás pite",
+          "kcal": 380,
+          "kind": "dessert",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "alma, búzaliszt, vaj, cukor, fahéj"
+        }
+      ]
+    },
+    {
+      "id": "4:1:D2",
+      "day": 4,
+      "type": 1,
+      "code": "D2",
       "name": "Csokoládés muffin",
       "price": 690,
       "cuisine": null,
@@ -4742,47 +4766,12 @@
       ]
     },
     {
-      "id": "4:1:D2",
-      "day": 4,
-      "type": 1,
-      "code": "D2",
-      "name": "Almás pite",
-      "price": 790,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "dessert",
-      "section": "Desszertek",
-      "groupId": "Desszertek",
-      "category": "Desszertek",
-      "menuName": "Desszertek",
-      "pickerEligible": true,
-      "course": "dessert",
-      "kcal": 380,
-      "components": [
-        {
-          "name": "Almás pite",
-          "kcal": 380,
-          "kind": "dessert",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "alma, búzaliszt, vaj, cukor, fahéj"
-        }
-      ]
-    },
-    {
       "id": "4:1:D3",
       "day": 4,
       "type": 1,
       "code": "D3",
-      "name": "Gyümölcsjoghurt",
-      "price": 590,
+      "name": "Somlói galuska",
+      "price": 990,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -4796,17 +4785,20 @@
       "menuName": "Desszertek",
       "pickerEligible": true,
       "course": "dessert",
-      "kcal": 180,
+      "kcal": 470,
       "components": [
         {
-          "name": "Gyümölcsjoghurt",
-          "kcal": 180,
+          "name": "Somlói galuska",
+          "kcal": 470,
           "kind": "dessert",
           "photo": null,
           "allergens": [
-            "milk"
+            "gluten",
+            "egg",
+            "milk",
+            "nuts"
           ],
-          "ingredients": "joghurt (tej), eper, cukor"
+          "ingredients": "piskóta (búzaliszt, tojás), dió, csokoládé, tejszín, mazsola"
         }
       ]
     },
@@ -4815,6 +4807,38 @@
       "day": 4,
       "type": 1,
       "code": "I1",
+      "name": "Szénsavmentes ásványvíz",
+      "price": 290,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": false,
+      "kind": "main",
+      "section": "Italok",
+      "groupId": "Italok",
+      "category": "Italok",
+      "menuName": "Italok",
+      "pickerEligible": false,
+      "course": "drink",
+      "kcal": 0,
+      "components": [
+        {
+          "name": "Szénsavmentes ásványvíz",
+          "kcal": 0,
+          "kind": "side",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "természetes ásványvíz"
+        }
+      ]
+    },
+    {
+      "id": "4:1:I2",
+      "day": 4,
+      "type": 1,
+      "code": "I2",
       "name": "Narancslé",
       "price": 590,
       "cuisine": null,
@@ -4843,44 +4867,12 @@
       ]
     },
     {
-      "id": "4:1:I2",
-      "day": 4,
-      "type": 1,
-      "code": "I2",
-      "name": "Házi limonádé",
-      "price": 690,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": false,
-      "kind": "main",
-      "section": "Italok",
-      "groupId": "Italok",
-      "category": "Italok",
-      "menuName": "Italok",
-      "pickerEligible": false,
-      "course": "drink",
-      "kcal": 120,
-      "components": [
-        {
-          "name": "Házi limonádé",
-          "kcal": 120,
-          "kind": "side",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "víz, citrom, cukor, menta"
-        }
-      ]
-    },
-    {
       "id": "5:1:A",
       "day": 5,
       "type": 1,
       "code": "A",
-      "name": "Csontleves (cérnametélttel, zöldségekkel) / Rántott csirkemell (petrezselymes burgonyával)",
-      "price": 2890,
+      "name": "Paradicsomleves (betűtésztával) / Lecsó (kolbásszal, kenyérrel)",
+      "price": 2290,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -4894,54 +4886,7 @@
       "menuName": "A menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1060,
-      "components": [
-        {
-          "name": "Csontleves (cérnametélttel, zöldségekkel)",
-          "kcal": 240,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "celery"
-          ],
-          "ingredients": "sertéscsont, sárgarépa, zeller, cérnametélt (búzaliszt, tojás)"
-        },
-        {
-          "name": "Rántott csirkemell (petrezselymes burgonyával)",
-          "kcal": 820,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg"
-          ],
-          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
-        }
-      ]
-    },
-    {
-      "id": "5:1:B",
-      "day": 5,
-      "type": 1,
-      "code": "B",
-      "name": "Paradicsomleves (betűtésztával) / Zöldséges rizottó (sajttal)",
-      "price": 2490,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "B menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 800,
+      "kcal": 780,
       "components": [
         {
           "name": "Paradicsomleves (betűtésztával)",
@@ -4955,24 +4900,23 @@
           "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
         },
         {
-          "name": "Zöldséges rizottó (sajttal)",
-          "kcal": 610,
+          "name": "Lecsó (kolbásszal, kenyérrel)",
+          "kcal": 590,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "milk",
-            "sulfites"
+            "gluten"
           ],
-          "ingredients": "rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor"
+          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
         }
       ]
     },
     {
-      "id": "5:1:C",
+      "id": "5:1:B",
       "day": 5,
       "type": 1,
-      "code": "C",
-      "name": "Karfiolleves (tejföllel) / Pulykamell (grillezett zöldségekkel)",
+      "code": "B",
+      "name": "Sütőtökkrémleves (pirított tökmaggal) / Sertéspörkölt (tarhonyával)",
       "price": 2990,
       "cuisine": null,
       "weekend": false,
@@ -4984,64 +4928,18 @@
       "section": "Menük",
       "groupId": "Menük",
       "category": "Menük",
-      "menuName": "C menü",
+      "menuName": "B menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 700,
+      "kcal": 1100,
       "components": [
         {
-          "name": "Karfiolleves (tejföllel)",
-          "kcal": 230,
+          "name": "Sütőtökkrémleves (pirított tökmaggal)",
+          "kcal": 260,
           "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk",
-            "celery"
-          ],
-          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
-        },
-        {
-          "name": "Pulykamell (grillezett zöldségekkel)",
-          "kcal": 470,
-          "kind": "main",
           "photo": null,
           "allergens": [],
-          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
-        }
-      ]
-    },
-    {
-      "id": "5:1:D",
-      "day": 5,
-      "type": 1,
-      "code": "D",
-      "name": "Lencseleves (virslivel) / Sertéspörkölt (tarhonyával)",
-      "price": 3190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "D menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 1230,
-      "components": [
-        {
-          "name": "Lencseleves (virslivel)",
-          "kcal": 390,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "mustard"
-          ],
-          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
+          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
         },
         {
           "name": "Sertéspörkölt (tarhonyával)",
@@ -5057,12 +4955,105 @@
       ]
     },
     {
+      "id": "5:1:C",
+      "day": 5,
+      "type": 1,
+      "code": "C",
+      "name": "Paradicsomleves (betűtésztával) / Bolognai spagetti",
+      "price": 2590,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "C menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 970,
+      "components": [
+        {
+          "name": "Paradicsomleves (betűtésztával)",
+          "kcal": 190,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "celery"
+          ],
+          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
+        },
+        {
+          "name": "Bolognai spagetti",
+          "kcal": 780,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk",
+            "celery"
+          ],
+          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
+        }
+      ]
+    },
+    {
+      "id": "5:1:D",
+      "day": 5,
+      "type": 1,
+      "code": "D",
+      "name": "Lencseleves (virslivel) / Sajtos-tejfölös lasagne",
+      "price": 2990,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "D menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 1220,
+      "components": [
+        {
+          "name": "Lencseleves (virslivel)",
+          "kcal": 390,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [
+            "mustard"
+          ],
+          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
+        },
+        {
+          "name": "Sajtos-tejfölös lasagne",
+          "kcal": 830,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "lasagne tészta (búzaliszt, tojás), darált sertéshús, paradicsom, tejföl, trappista sajt"
+        }
+      ]
+    },
+    {
       "id": "5:1:Z10",
       "day": 5,
       "type": 1,
       "code": "Z10",
-      "name": "Túrókrémes kifli / Paradicsomleves (betűtésztával) / Lecsó (kolbásszal, kenyérrel) / Tökfőzelék (fasírttal)",
-      "price": 4890,
+      "name": "Túrókrémes kifli / Paradicsomleves (betűtésztával) / Sült csirkecomb (hagymás törtburgonyával) / Grillezett lazac (párolt zöldségekkel)",
+      "price": 6390,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5076,7 +5067,7 @@
       "menuName": "Egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1800,
+      "kcal": 1920,
       "components": [
         {
           "name": "Túrókrémes kifli",
@@ -5101,26 +5092,25 @@
           "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
         },
         {
-          "name": "Lecsó (kolbásszal, kenyérrel)",
-          "kcal": 590,
+          "name": "Sült csirkecomb (hagymás törtburgonyával)",
+          "kcal": 810,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten"
-          ],
-          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
-        },
-        {
-          "name": "Tökfőzelék (fasírttal)",
-          "kcal": 640,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
             "milk"
           ],
-          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+          "ingredients": "csirkecomb, burgonya, vöröshagyma, vaj, tej"
+        },
+        {
+          "name": "Grillezett lazac (párolt zöldségekkel)",
+          "kcal": 540,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "fish",
+            "milk"
+          ],
+          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
         }
       ]
     },
@@ -5129,8 +5119,8 @@
       "day": 5,
       "type": 1,
       "code": "Z11",
-      "name": "Zabkása (áfonyával) / Brokkolikrémleves (sajtos pirítóssal) / Bolognai spagetti / Rántott csirkemell (petrezselymes burgonyával)",
-      "price": 5690,
+      "name": "Zabkása (áfonyával) / Gombakrémleves / Bolognai spagetti / Rántott sajt (rizzsel, tartármártással)",
+      "price": 5590,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5144,7 +5134,7 @@
       "menuName": "Könnyű egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 2250,
+      "kcal": 2280,
       "components": [
         {
           "name": "Zabkása (áfonyával)",
@@ -5158,15 +5148,15 @@
           "ingredients": "zabpehely, tej, áfonya, méz"
         },
         {
-          "name": "Brokkolikrémleves (sajtos pirítóssal)",
-          "kcal": 310,
+          "name": "Gombakrémleves",
+          "kcal": 280,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
             "milk"
           ],
-          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
+          "ingredients": "csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem"
         },
         {
           "name": "Bolognai spagetti",
@@ -5181,15 +5171,17 @@
           "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
         },
         {
-          "name": "Rántott csirkemell (petrezselymes burgonyával)",
-          "kcal": 820,
+          "name": "Rántott sajt (rizzsel, tartármártással)",
+          "kcal": 880,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg"
+            "egg",
+            "milk",
+            "mustard"
           ],
-          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
+          "ingredients": "trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)"
         }
       ]
     },
@@ -5198,6 +5190,41 @@
       "day": 5,
       "type": 1,
       "code": "R1",
+      "name": "Túrókrémes kifli",
+      "price": 890,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegetarian",
+      "spicy": false,
+      "kind": "main",
+      "section": "Reggeli",
+      "groupId": "Reggeli",
+      "category": "Reggeli",
+      "menuName": "Reggeli",
+      "pickerEligible": true,
+      "course": "breakfast",
+      "kcal": 380,
+      "components": [
+        {
+          "name": "Túrókrémes kifli",
+          "kcal": 380,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
+        }
+      ]
+    },
+    {
+      "id": "5:1:R2",
+      "day": 5,
+      "type": 1,
+      "code": "R2",
       "name": "Rántotta (pirítóssal)",
       "price": 1090,
       "cuisine": null,
@@ -5230,52 +5257,17 @@
       ]
     },
     {
-      "id": "5:1:R2",
-      "day": 5,
-      "type": 1,
-      "code": "R2",
-      "name": "Sonkás-sajtos melegszendvics",
-      "price": 1190,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "main",
-      "section": "Reggeli",
-      "groupId": "Reggeli",
-      "category": "Reggeli",
-      "menuName": "Reggeli",
-      "pickerEligible": true,
-      "course": "breakfast",
-      "kcal": 450,
-      "components": [
-        {
-          "name": "Sonkás-sajtos melegszendvics",
-          "kcal": 450,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "kenyér (búzaliszt), sertéssonka, trappista sajt, vaj"
-        }
-      ]
-    },
-    {
       "id": "5:1:L1",
       "day": 5,
       "type": 1,
       "code": "L1",
-      "name": "Lencseleves (virslivel)",
-      "price": 1190,
+      "name": "Paradicsomleves (betűtésztával)",
+      "price": 850,
       "cuisine": null,
       "weekend": false,
       "note": null,
       "photo": null,
-      "diet": null,
+      "diet": "vegan",
       "spicy": false,
       "kind": "soup",
       "section": "Levesek",
@@ -5284,17 +5276,18 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 390,
+      "kcal": 190,
       "components": [
         {
-          "name": "Lencseleves (virslivel)",
-          "kcal": 390,
+          "name": "Paradicsomleves (betűtésztával)",
+          "kcal": 190,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "mustard"
+            "gluten",
+            "celery"
           ],
-          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
+          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
         }
       ]
     },
@@ -5303,6 +5296,38 @@
       "day": 5,
       "type": 1,
       "code": "L2",
+      "name": "Sütőtökkrémleves (pirított tökmaggal)",
+      "price": 990,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": false,
+      "kind": "soup",
+      "section": "Levesek",
+      "groupId": "Levesek",
+      "category": "Levesek",
+      "menuName": "Levesek",
+      "pickerEligible": true,
+      "course": "soup",
+      "kcal": 260,
+      "components": [
+        {
+          "name": "Sütőtökkrémleves (pirított tökmaggal)",
+          "kcal": 260,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
+        }
+      ]
+    },
+    {
+      "id": "5:1:L3",
+      "day": 5,
+      "type": 1,
+      "code": "L3",
       "name": "Csontleves (cérnametélttel, zöldségekkel)",
       "price": 950,
       "cuisine": null,
@@ -5335,46 +5360,12 @@
       ]
     },
     {
-      "id": "5:1:L3",
-      "day": 5,
-      "type": 1,
-      "code": "L3",
-      "name": "Zöldséges raguleves (csirkehússal)",
-      "price": 1150,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "soup",
-      "section": "Levesek",
-      "groupId": "Levesek",
-      "category": "Levesek",
-      "menuName": "Levesek",
-      "pickerEligible": true,
-      "course": "soup",
-      "kcal": 290,
-      "components": [
-        {
-          "name": "Zöldséges raguleves (csirkehússal)",
-          "kcal": 290,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "celery"
-          ],
-          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
-        }
-      ]
-    },
-    {
       "id": "5:1:L4",
       "day": 5,
       "type": 1,
       "code": "L4",
-      "name": "Brokkolikrémleves (sajtos pirítóssal)",
-      "price": 1050,
+      "name": "Karfiolleves (tejföllel)",
+      "price": 920,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5388,18 +5379,19 @@
       "menuName": "Levesek",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 310,
+      "kcal": 230,
       "components": [
         {
-          "name": "Brokkolikrémleves (sajtos pirítóssal)",
-          "kcal": 310,
+          "name": "Karfiolleves (tejföllel)",
+          "kcal": 230,
           "kind": "soup",
           "photo": null,
           "allergens": [
             "gluten",
-            "milk"
+            "milk",
+            "celery"
           ],
-          "ingredients": "brokkoli, tejszín, kenyér (búzaliszt), trappista sajt"
+          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
         }
       ]
     },
@@ -5408,8 +5400,8 @@
       "day": 5,
       "type": 1,
       "code": "F1",
-      "name": "Rántott csirkemell (petrezselymes burgonyával)",
-      "price": 2490,
+      "name": "Sajtos-tejfölös lasagne",
+      "price": 2390,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5423,18 +5415,19 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 820,
+      "kcal": 830,
       "components": [
         {
-          "name": "Rántott csirkemell (petrezselymes burgonyával)",
-          "kcal": 820,
+          "name": "Sajtos-tejfölös lasagne",
+          "kcal": 830,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
-            "egg"
+            "egg",
+            "milk"
           ],
-          "ingredients": "csirkemell, búzaliszt, tojás, zsemlemorzsa, burgonya, petrezselyem"
+          "ingredients": "lasagne tészta (búzaliszt, tojás), darált sertéshús, paradicsom, tejföl, trappista sajt"
         }
       ]
     },
@@ -5443,8 +5436,8 @@
       "day": 5,
       "type": 1,
       "code": "F2",
-      "name": "Sült csirkecomb (hagymás törtburgonyával)",
-      "price": 2490,
+      "name": "Tökfőzelék (fasírttal)",
+      "price": 2090,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5458,17 +5451,19 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 810,
+      "kcal": 640,
       "components": [
         {
-          "name": "Sült csirkecomb (hagymás törtburgonyával)",
-          "kcal": 810,
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
           "kind": "main",
           "photo": null,
           "allergens": [
+            "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "csirkecomb, burgonya, vöröshagyma, vaj, tej"
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
         }
       ]
     },
@@ -5477,8 +5472,8 @@
       "day": 5,
       "type": 1,
       "code": "F3",
-      "name": "Grillezett lazac (párolt zöldségekkel)",
-      "price": 3290,
+      "name": "Paprikás csirke (nokedlivel)",
+      "price": 2390,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5492,18 +5487,19 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 540,
+      "kcal": 760,
       "components": [
         {
-          "name": "Grillezett lazac (párolt zöldségekkel)",
-          "kcal": 540,
+          "name": "Paprikás csirke (nokedlivel)",
+          "kcal": 760,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "fish",
+            "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
+          "ingredients": "csirkecomb, pirospaprika, tejföl, nokedli (búzaliszt, tojás)"
         }
       ]
     },
@@ -5512,44 +5508,8 @@
       "day": 5,
       "type": 1,
       "code": "F4",
-      "name": "Mákos tészta",
-      "price": 1690,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "main",
-      "section": "Főételek",
-      "groupId": "Főételek",
-      "category": "Főételek",
-      "menuName": "Főételek",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 690,
-      "components": [
-        {
-          "name": "Mákos tészta",
-          "kcal": 690,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "egg",
-            "milk"
-          ],
-          "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
-        }
-      ]
-    },
-    {
-      "id": "5:1:F5",
-      "day": 5,
-      "type": 1,
-      "code": "F5",
-      "name": "Töltött paprika (főtt burgonyával)",
-      "price": 2290,
+      "name": "Babgulyás",
+      "price": 2090,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5563,15 +5523,55 @@
       "menuName": "Főételek",
       "pickerEligible": true,
       "course": "main",
-      "kcal": 690,
+      "kcal": 620,
       "components": [
         {
-          "name": "Töltött paprika (főtt burgonyával)",
-          "kcal": 690,
+          "name": "Babgulyás",
+          "kcal": 620,
           "kind": "main",
           "photo": null,
-          "allergens": [],
-          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
+          "allergens": [
+            "gluten",
+            "egg",
+            "celery"
+          ],
+          "ingredients": "marhalábszár, tarkabab, burgonya, sárgarépa, zeller, csipetke (búzaliszt, tojás)"
+        }
+      ]
+    },
+    {
+      "id": "5:1:F5",
+      "day": 5,
+      "type": 1,
+      "code": "F5",
+      "name": "Bolognai spagetti",
+      "price": 2190,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Főételek",
+      "groupId": "Főételek",
+      "category": "Főételek",
+      "menuName": "Főételek",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 780,
+      "components": [
+        {
+          "name": "Bolognai spagetti",
+          "kcal": 780,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk",
+            "celery"
+          ],
+          "ingredients": "spagetti (durumbúzadara), darált marhahús, paradicsom, sárgarépa, zeller, parmezán"
         }
       ]
     },
@@ -5614,8 +5614,8 @@
       "day": 5,
       "type": 1,
       "code": "VL1",
-      "name": "Sárgarépa-gyömbérkrémleves",
-      "price": 890,
+      "name": "Lencsés zöldségleves",
+      "price": 950,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5629,15 +5629,17 @@
       "menuName": "Vega & vegán",
       "pickerEligible": true,
       "course": "soup",
-      "kcal": 220,
+      "kcal": 260,
       "components": [
         {
-          "name": "Sárgarépa-gyömbérkrémleves",
-          "kcal": 220,
+          "name": "Lencsés zöldségleves",
+          "kcal": 260,
           "kind": "soup",
           "photo": null,
-          "allergens": [],
-          "ingredients": "sárgarépa, gyömbér, vöröshagyma, kókusztej, napraforgóolaj"
+          "allergens": [
+            "celery"
+          ],
+          "ingredients": "vöröslencse, sárgarépa, zeller, paradicsom, kömény"
         }
       ]
     },
@@ -5646,6 +5648,38 @@
       "day": 5,
       "type": 1,
       "code": "VF1",
+      "name": "Babos chili (jázminrizzsel)",
+      "price": 2090,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": true,
+      "kind": "main",
+      "section": "Vega & vegán",
+      "groupId": "Vega & vegán",
+      "category": "Vega & vegán",
+      "menuName": "Vega & vegán",
+      "pickerEligible": true,
+      "course": "main",
+      "kcal": 610,
+      "components": [
+        {
+          "name": "Babos chili (jázminrizzsel)",
+          "kcal": 610,
+          "kind": "main",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "vörösbab, kukorica, paprika, paradicsom, chili, jázminrizs"
+        }
+      ]
+    },
+    {
+      "id": "5:1:VF2",
+      "day": 5,
+      "type": 1,
+      "code": "VF2",
       "name": "Lencsefasírt (paradicsomos bulgurral)",
       "price": 2090,
       "cuisine": null,
@@ -5676,42 +5710,47 @@
       ]
     },
     {
-      "id": "5:1:VF2",
-      "day": 5,
-      "type": 1,
-      "code": "VF2",
-      "name": "Babos chili (jázminrizzsel)",
-      "price": 2090,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": true,
-      "kind": "main",
-      "section": "Vega & vegán",
-      "groupId": "Vega & vegán",
-      "category": "Vega & vegán",
-      "menuName": "Vega & vegán",
-      "pickerEligible": true,
-      "course": "main",
-      "kcal": 610,
-      "components": [
-        {
-          "name": "Babos chili (jázminrizzsel)",
-          "kcal": 610,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "vörösbab, kukorica, paprika, paradicsom, chili, jázminrizs"
-        }
-      ]
-    },
-    {
       "id": "5:1:H1",
       "day": 5,
       "type": 1,
       "code": "H1",
+      "name": "Tonhalas tésztasaláta",
+      "price": 1390,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "main",
+      "section": "Hidegkonyha",
+      "groupId": "Hidegkonyha",
+      "category": "Hidegkonyha",
+      "menuName": "Hidegkonyha",
+      "pickerEligible": true,
+      "course": "cold",
+      "kcal": 420,
+      "components": [
+        {
+          "name": "Tonhalas tésztasaláta",
+          "kcal": 420,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "fish",
+            "mustard"
+          ],
+          "ingredients": "tészta (durumbúzadara), tonhal, kukorica, majonéz (tojás, mustár)"
+        }
+      ]
+    },
+    {
+      "id": "5:1:H2",
+      "day": 5,
+      "type": 1,
+      "code": "H2",
       "name": "Franciasaláta",
       "price": 1190,
       "cuisine": null,
@@ -5743,45 +5782,11 @@
       ]
     },
     {
-      "id": "5:1:H2",
-      "day": 5,
-      "type": 1,
-      "code": "H2",
-      "name": "Görög saláta",
-      "price": 1290,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegetarian",
-      "spicy": false,
-      "kind": "main",
-      "section": "Hidegkonyha",
-      "groupId": "Hidegkonyha",
-      "category": "Hidegkonyha",
-      "menuName": "Hidegkonyha",
-      "pickerEligible": true,
-      "course": "cold",
-      "kcal": 260,
-      "components": [
-        {
-          "name": "Görög saláta",
-          "kcal": 260,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "milk"
-          ],
-          "ingredients": "paradicsom, uborka, lilahagyma, feta sajt, olívabogyó"
-        }
-      ]
-    },
-    {
       "id": "5:1:S1",
       "day": 5,
       "type": 1,
       "code": "S1",
-      "name": "Káposztasaláta",
+      "name": "Csemegeuborka",
       "price": 390,
       "cuisine": null,
       "weekend": false,
@@ -5796,17 +5801,18 @@
       "menuName": "Savanyúság",
       "pickerEligible": true,
       "course": "pickle",
-      "kcal": 70,
+      "kcal": 40,
       "components": [
         {
-          "name": "Káposztasaláta",
-          "kcal": 70,
+          "name": "Csemegeuborka",
+          "kcal": 40,
           "kind": "side",
           "photo": null,
           "allergens": [
+            "mustard",
             "sulfites"
           ],
-          "ingredients": "fejes káposzta, ecet, cukor, só, kén-dioxid"
+          "ingredients": "uborka, ecet, cukor, kapor, mustármag, kén-dioxid"
         }
       ]
     },
@@ -5849,40 +5855,6 @@
       "day": 5,
       "type": 1,
       "code": "C1",
-      "name": "Teljes kiőrlésű cipó",
-      "price": 490,
-      "cuisine": null,
-      "weekend": false,
-      "note": null,
-      "photo": null,
-      "diet": "vegan",
-      "spicy": false,
-      "kind": "main",
-      "section": "Pékáru",
-      "groupId": "Pékáru",
-      "category": "Pékáru",
-      "menuName": "Pékáru",
-      "pickerEligible": true,
-      "course": "bread",
-      "kcal": 270,
-      "components": [
-        {
-          "name": "Teljes kiőrlésű cipó",
-          "kcal": 270,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten"
-          ],
-          "ingredients": "teljes kiőrlésű búzaliszt, rozsliszt, élesztő, só"
-        }
-      ]
-    },
-    {
-      "id": "5:1:C2",
-      "day": 5,
-      "type": 1,
-      "code": "C2",
       "name": "Burgonyás cipó",
       "price": 490,
       "cuisine": null,
@@ -5914,12 +5886,46 @@
       ]
     },
     {
+      "id": "5:1:C2",
+      "day": 5,
+      "type": 1,
+      "code": "C2",
+      "name": "Teljes kiőrlésű cipó",
+      "price": 490,
+      "cuisine": null,
+      "weekend": false,
+      "note": null,
+      "photo": null,
+      "diet": "vegan",
+      "spicy": false,
+      "kind": "main",
+      "section": "Pékáru",
+      "groupId": "Pékáru",
+      "category": "Pékáru",
+      "menuName": "Pékáru",
+      "pickerEligible": true,
+      "course": "bread",
+      "kcal": 270,
+      "components": [
+        {
+          "name": "Teljes kiőrlésű cipó",
+          "kcal": 270,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten"
+          ],
+          "ingredients": "teljes kiőrlésű búzaliszt, rozsliszt, élesztő, só"
+        }
+      ]
+    },
+    {
       "id": "5:1:D1",
       "day": 5,
       "type": 1,
       "code": "D1",
-      "name": "Gyümölcsjoghurt",
-      "price": 590,
+      "name": "Csokoládés muffin",
+      "price": 690,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -5933,17 +5939,19 @@
       "menuName": "Desszertek",
       "pickerEligible": true,
       "course": "dessert",
-      "kcal": 180,
+      "kcal": 420,
       "components": [
         {
-          "name": "Gyümölcsjoghurt",
-          "kcal": 180,
+          "name": "Csokoládés muffin",
+          "kcal": 420,
           "kind": "dessert",
           "photo": null,
           "allergens": [
+            "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "joghurt (tej), eper, cukor"
+          "ingredients": "búzaliszt, kakaó, cukor, tojás, vaj, tej"
         }
       ]
     },
@@ -5989,8 +5997,8 @@
       "day": 5,
       "type": 1,
       "code": "D3",
-      "name": "Csokoládés muffin",
-      "price": 690,
+      "name": "Gyümölcsjoghurt",
+      "price": 590,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -6004,19 +6012,17 @@
       "menuName": "Desszertek",
       "pickerEligible": true,
       "course": "dessert",
-      "kcal": 420,
+      "kcal": 180,
       "components": [
         {
-          "name": "Csokoládés muffin",
-          "kcal": 420,
+          "name": "Gyümölcsjoghurt",
+          "kcal": 180,
           "kind": "dessert",
           "photo": null,
           "allergens": [
-            "gluten",
-            "egg",
             "milk"
           ],
-          "ingredients": "búzaliszt, kakaó, cukor, tojás, vaj, tej"
+          "ingredients": "joghurt (tej), eper, cukor"
         }
       ]
     },
@@ -6057,8 +6063,8 @@
       "day": 5,
       "type": 1,
       "code": "I2",
-      "name": "Szénsavmentes ásványvíz",
-      "price": 290,
+      "name": "Házi limonádé",
+      "price": 690,
       "cuisine": null,
       "weekend": false,
       "note": null,
@@ -6072,15 +6078,15 @@
       "menuName": "Italok",
       "pickerEligible": false,
       "course": "drink",
-      "kcal": 0,
+      "kcal": 120,
       "components": [
         {
-          "name": "Szénsavmentes ásványvíz",
-          "kcal": 0,
+          "name": "Házi limonádé",
+          "kcal": 120,
           "kind": "side",
           "photo": null,
           "allergens": [],
-          "ingredients": "természetes ásványvíz"
+          "ingredients": "víz, citrom, cukor, menta"
         }
       ]
     },
@@ -6089,8 +6095,8 @@
       "day": 6,
       "type": 1,
       "code": "Z10",
-      "name": "Sonkás-sajtos melegszendvics / Paradicsomleves (betűtésztával) / Pulykamell (grillezett zöldségekkel) / Grillezett lazac (párolt zöldségekkel)",
-      "price": 6690,
+      "name": "Zabkása (áfonyával) / Hideg meggyleves / Tökfőzelék (fasírttal) / Mákos tészta",
+      "price": 4990,
       "cuisine": null,
       "weekend": true,
       "note": null,
@@ -6104,48 +6110,52 @@
       "menuName": "Egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1650,
+      "kcal": 1940,
       "components": [
         {
-          "name": "Sonkás-sajtos melegszendvics",
-          "kcal": 450,
+          "name": "Zabkása (áfonyával)",
+          "kcal": 340,
           "kind": "side",
           "photo": null,
           "allergens": [
             "gluten",
             "milk"
           ],
-          "ingredients": "kenyér (búzaliszt), sertéssonka, trappista sajt, vaj"
+          "ingredients": "zabpehely, tej, áfonya, méz"
         },
         {
-          "name": "Paradicsomleves (betűtésztával)",
-          "kcal": 190,
+          "name": "Hideg meggyleves",
+          "kcal": 270,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "gluten",
-            "celery"
+            "milk"
           ],
-          "ingredients": "paradicsom, zeller, cukor, betűtészta (durumbúzadara)"
+          "ingredients": "meggy, tejszín, cukor, fahéj, szegfűszeg"
         },
         {
-          "name": "Pulykamell (grillezett zöldségekkel)",
-          "kcal": 470,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "pulykamell, cukkini, padlizsán, paprika, olívaolaj"
-        },
-        {
-          "name": "Grillezett lazac (párolt zöldségekkel)",
-          "kcal": 540,
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "fish",
+            "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+        },
+        {
+          "name": "Mákos tészta",
+          "kcal": 690,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "tészta (búzaliszt, tojás), mák, porcukor, vaj"
         }
       ]
     },
@@ -6154,8 +6164,8 @@
       "day": 6,
       "type": 1,
       "code": "Z11",
-      "name": "Túrókrémes kifli / Bableves (füstölt csülökkel) / Sajtos-tejfölös lasagne / Babgulyás",
-      "price": 5690,
+      "name": "Túrókrémes kifli / Sütőtökkrémleves (pirított tökmaggal) / Tökfőzelék (fasírttal) / Rakott krumpli",
+      "price": 5190,
       "cuisine": null,
       "weekend": true,
       "note": null,
@@ -6169,7 +6179,7 @@
       "menuName": "Könnyű egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 2260,
+      "kcal": 2000,
       "components": [
         {
           "name": "Túrókrémes kifli",
@@ -6183,20 +6193,16 @@
           "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
         },
         {
-          "name": "Bableves (füstölt csülökkel)",
-          "kcal": 430,
+          "name": "Sütőtökkrémleves (pirított tökmaggal)",
+          "kcal": 260,
           "kind": "soup",
           "photo": null,
-          "allergens": [
-            "gluten",
-            "milk",
-            "celery"
-          ],
-          "ingredients": "tarkabab, füstölt sertéscsülök, sárgarépa, zeller, tejföl, búzaliszt"
+          "allergens": [],
+          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
         },
         {
-          "name": "Sajtos-tejfölös lasagne",
-          "kcal": 830,
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
           "kind": "main",
           "photo": null,
           "allergens": [
@@ -6204,19 +6210,18 @@
             "egg",
             "milk"
           ],
-          "ingredients": "lasagne tészta (búzaliszt, tojás), darált sertéshús, paradicsom, tejföl, trappista sajt"
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
         },
         {
-          "name": "Babgulyás",
-          "kcal": 620,
+          "name": "Rakott krumpli",
+          "kcal": 720,
           "kind": "main",
           "photo": null,
           "allergens": [
-            "gluten",
             "egg",
-            "celery"
+            "milk"
           ],
-          "ingredients": "marhalábszár, tarkabab, burgonya, sárgarépa, zeller, csipetke (búzaliszt, tojás)"
+          "ingredients": "burgonya, tojás, füstölt kolbász, tejföl"
         }
       ]
     },
@@ -6225,7 +6230,7 @@
       "day": 7,
       "type": 1,
       "code": "Z10",
-      "name": "Rántotta (pirítóssal) / Karfiolleves (tejföllel) / Csirkés-brokkolis penne / Töltött paprika (főtt burgonyával)",
+      "name": "Túrókrémes kifli / Sütőtökkrémleves (pirított tökmaggal) / Tökfőzelék (fasírttal) / Sült csirkecomb (hagymás törtburgonyával)",
       "price": 5490,
       "cuisine": null,
       "weekend": true,
@@ -6240,7 +6245,72 @@
       "menuName": "Egész napos menü",
       "pickerEligible": true,
       "course": null,
-      "kcal": 1980,
+      "kcal": 2090,
+      "components": [
+        {
+          "name": "Túrókrémes kifli",
+          "kcal": 380,
+          "kind": "side",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "milk"
+          ],
+          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
+        },
+        {
+          "name": "Sütőtökkrémleves (pirított tökmaggal)",
+          "kcal": 260,
+          "kind": "soup",
+          "photo": null,
+          "allergens": [],
+          "ingredients": "sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag"
+        },
+        {
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten",
+            "egg",
+            "milk"
+          ],
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
+        },
+        {
+          "name": "Sült csirkecomb (hagymás törtburgonyával)",
+          "kcal": 810,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "milk"
+          ],
+          "ingredients": "csirkecomb, burgonya, vöröshagyma, vaj, tej"
+        }
+      ]
+    },
+    {
+      "id": "7:1:Z11",
+      "day": 7,
+      "type": 1,
+      "code": "Z11",
+      "name": "Rántotta (pirítóssal) / Zöldséges raguleves (csirkehússal) / Lecsó (kolbásszal, kenyérrel) / Tökfőzelék (fasírttal)",
+      "price": 5290,
+      "cuisine": null,
+      "weekend": true,
+      "note": null,
+      "photo": null,
+      "diet": null,
+      "spicy": false,
+      "kind": "menu",
+      "section": "Menük",
+      "groupId": "Menük",
+      "category": "Menük",
+      "menuName": "Könnyű egész napos menü",
+      "pickerEligible": true,
+      "course": null,
+      "kcal": 1930,
       "components": [
         {
           "name": "Rántotta (pirítóssal)",
@@ -6255,102 +6325,36 @@
           "ingredients": "tojás, vaj, kenyér (búzaliszt), snidling"
         },
         {
-          "name": "Karfiolleves (tejföllel)",
-          "kcal": 230,
+          "name": "Zöldséges raguleves (csirkehússal)",
+          "kcal": 290,
           "kind": "soup",
           "photo": null,
           "allergens": [
-            "gluten",
-            "milk",
             "celery"
           ],
-          "ingredients": "karfiol, sárgarépa, zeller, tejföl, búzaliszt"
+          "ingredients": "csirkemell, sárgarépa, zöldborsó, zeller, tárkony"
         },
         {
-          "name": "Csirkés-brokkolis penne",
-          "kcal": 650,
+          "name": "Lecsó (kolbásszal, kenyérrel)",
+          "kcal": 590,
+          "kind": "main",
+          "photo": null,
+          "allergens": [
+            "gluten"
+          ],
+          "ingredients": "paprika, paradicsom, vöröshagyma, füstölt kolbász, kenyér (búzaliszt)"
+        },
+        {
+          "name": "Tökfőzelék (fasírttal)",
+          "kcal": 640,
           "kind": "main",
           "photo": null,
           "allergens": [
             "gluten",
+            "egg",
             "milk"
           ],
-          "ingredients": "penne (durumbúzadara), csirkemell, brokkoli, tejszín, fokhagyma"
-        },
-        {
-          "name": "Töltött paprika (főtt burgonyával)",
-          "kcal": 690,
-          "kind": "main",
-          "photo": null,
-          "allergens": [],
-          "ingredients": "paprika, darált sertéshús, rizs, paradicsom, burgonya"
-        }
-      ]
-    },
-    {
-      "id": "7:1:Z11",
-      "day": 7,
-      "type": 1,
-      "code": "Z11",
-      "name": "Túrókrémes kifli / Lencseleves (virslivel) / Zöldséges rizottó (sajttal) / Grillezett lazac (párolt zöldségekkel)",
-      "price": 6290,
-      "cuisine": null,
-      "weekend": true,
-      "note": null,
-      "photo": null,
-      "diet": null,
-      "spicy": false,
-      "kind": "menu",
-      "section": "Menük",
-      "groupId": "Menük",
-      "category": "Menük",
-      "menuName": "Könnyű egész napos menü",
-      "pickerEligible": true,
-      "course": null,
-      "kcal": 1920,
-      "components": [
-        {
-          "name": "Túrókrémes kifli",
-          "kcal": 380,
-          "kind": "side",
-          "photo": null,
-          "allergens": [
-            "gluten",
-            "milk"
-          ],
-          "ingredients": "kifli (búzaliszt), túró, tejföl, kapor"
-        },
-        {
-          "name": "Lencseleves (virslivel)",
-          "kcal": 390,
-          "kind": "soup",
-          "photo": null,
-          "allergens": [
-            "mustard"
-          ],
-          "ingredients": "lencse, sertésvirsli, vöröshagyma, mustár, babérlevél"
-        },
-        {
-          "name": "Zöldséges rizottó (sajttal)",
-          "kcal": 610,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "milk",
-            "sulfites"
-          ],
-          "ingredients": "rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor"
-        },
-        {
-          "name": "Grillezett lazac (párolt zöldségekkel)",
-          "kcal": 540,
-          "kind": "main",
-          "photo": null,
-          "allergens": [
-            "fish",
-            "milk"
-          ],
-          "ingredients": "lazac, brokkoli, sárgarépa, citrom, vaj"
+          "ingredients": "tök, kapor, tejföl, búzaliszt, fasírt (darált sertéshús, tojás, zsemle)"
         }
       ]
     }
