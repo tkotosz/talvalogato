@@ -8,14 +8,18 @@ Tálválogató is an unofficial app and is not affiliated with Teletál Ételfut
 
 ## Run it on your computer
 
-It needs [Node.js](https://nodejs.org/) 26. In a clone of this repository:
+This is the way to see photos, calories, ingredients and allergens: `npm start` loads them from Teletál while you browse, with nothing to set up. The [published site](https://talvalogato.pages.dev) shows names and prices only.
+
+It needs [Node.js](https://nodejs.org/) 26.
 
 ```sh
+git clone https://github.com/tkotosz/talvalogato.git
+cd talvalogato
 npm ci
 npm start
 ```
 
-Open the printed address, http://127.0.0.1:4173. The app answers only on your own computer.
+Open the printed address, http://127.0.0.1:4173. The app answers only on your own computer. Ctrl+C stops it; next time, `npm start` is enough. After pulling a newer version, run `npm ci` again.
 
 ## Open a week's menu
 
