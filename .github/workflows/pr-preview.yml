@@ -89,8 +89,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      # Only the built bundle crosses into the job that has the Cloudflare token. Its Worker serves the /api routes
-      # from the public menu data and has no secrets or bindings besides the static assets.
+      # Only the built static files cross into the job that has the Cloudflare token.
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pr-preview-site
@@ -102,7 +101,6 @@ jobs:
           SHA: ${{ needs.build.outputs.sha }}
         run: |
           test -f "$RUNNER_TEMP/pr-preview-site/index.html"
-          test -f "$RUNNER_TEMP/pr-preview-site/_worker.js"
           current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq 'select(.state == "open" and .base.ref == "main") | .head.sha')
           if [[ "$current" == "$SHA" ]]; then
             echo 'deploy=true' >> "$GITHUB_OUTPUT"

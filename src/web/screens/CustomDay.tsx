@@ -1,30 +1,28 @@
-import { Check, Eraser, Flame, Minus, Plus, Sparkles, Utensils, Wallet, X } from 'lucide-react';
+import { Check, Eraser, Minus, Plus, Sparkles, Utensils, Wallet, X } from 'lucide-react';
+import { calorieSum } from '../../core/calories.ts';
 import {
   canGenerate,
   courseDeck,
   pickedDishes,
-  remainingCalories,
   remainingMoney,
   rowChoiceCounts,
   rowQuantity,
-  totalCalories,
   totalPrice,
   trayCourseNames,
   trayCourses,
 } from '../../core/custom.ts';
 import { allergenList, dishAllergens } from '../../core/filters.ts';
 import type { PlannerAction } from '../../core/planner.ts';
-import { calorieLimit, dayCandidates, maxQuantity, menuCourseNames, splitDishName } from '../../core/planning.ts';
+import { dayCandidates, maxQuantity, menuCourseNames, splitDishName } from '../../core/planning.ts';
 import type { CustomDraft, Day, Dish, Plan, Preferences, TrayCourse, WeekKey } from '../../core/types.ts';
 import { ActiveFilters } from '../components/FilterNotes.tsx';
 import { GeneratedDeck } from '../components/GeneratedDeck.tsx';
 import { SwipeDeck } from '../components/SwipeDeck.tsx';
-import { calories, money } from '../format.ts';
+import { calories, caloriesTotal, money } from '../format.ts';
 
 /** Rows picked by swiping, where choosing is the point; the other rows are picked from a list. */
 const swipedCourses: TrayCourse[] = ['menu', 'soup', 'main'];
-const nouns = (course: TrayCourse) =>
-  course === 'menu' ? { missing: 'menühöz', again: 'Menük újranézése' } : { missing: 'ételhez', again: 'Ételek újranézése' };
+const again = (course: TrayCourse) => (course === 'menu' ? 'Menük újranézése' : 'Ételek újranézése');
 
 /** Names for running text, such as "teletál menü, ital". */
 const lowerNames = (courses: TrayCourse[]) => courses.map(course => trayCourseNames[course].toLocaleLowerCase('hu')).join(', ');
@@ -68,9 +66,6 @@ function Tray({
   onOpenSettings(): void;
 }) {
   const dishes = pickedDishes(draft);
-  const total = totalCalories(dishes);
-  const limit = preferences.limitCalories ? calorieLimit(preferences) : null;
-  const overLimit = limit !== null && total !== null && total > limit;
   const menuHasDessert = dishes.some(dish => !dish.course && dish.components?.some(course => course.kind === 'dessert'));
   const empty = draft.rows.filter(row => !row.dish).map(row => row.course);
   // A kind of row with nothing to offer today is not a dead end: its button is off, and a note says why.
@@ -212,11 +207,9 @@ function Tray({
       <p className="custom-total" aria-live="polite">
         <span>Összesen</span>
         <strong>
-          {dishes.length ? (total === null ? 'ismeretlen kcal' : calories(total)) : '–'} · {money(totalPrice(dishes))}
+          {dishes.length ? caloriesTotal(calorieSum(dishes)) : '–'} · {money(totalPrice(dishes))}
         </strong>
       </p>
-      {/* The calorie line above the tray shows the limit; the note stays for a menu over it. */}
-      {overLimit && <p className="over-limit-note">A menü {calories(total! - limit)} kalóriával a kereted felett van.</p>}
       <div className="tray-actions">
         <button type="button" className="button secondary" disabled={!draft.rows.length} onClick={onClear}>
           Törlés
@@ -324,23 +317,14 @@ interface RowProps {
   onOpenSettings(): void;
 }
 
-/** The row's name, and what is left of the calorie limit and the spending limit for it. */
-function RowHeading({ course, remaining, money: left }: { course: TrayCourse; remaining: number | null; money: number | null }) {
+/** The row's name, and what is left of the spending limit for it. */
+function RowHeading({ course, money: left }: { course: TrayCourse; money: number | null }) {
   return (
     <div className="picker-details course-details">
       <strong>{trayCourseNames[course]}</strong>
-      {(remaining !== null || left !== null) && (
-        <span className="row-budgets">
-          {remaining !== null && (
-            <span className="day-budget">
-              <Flame size={18} aria-hidden="true" /> Még {calories(Math.max(0, remaining))}
-            </span>
-          )}
-          {left !== null && (
-            <span className="day-budget">
-              <Wallet size={18} aria-hidden="true" /> Még {money(Math.max(0, left))}
-            </span>
-          )}
+      {left !== null && (
+        <span className="day-budget">
+          <Wallet size={18} aria-hidden="true" /> Még {money(Math.max(0, left))}
         </span>
       )}
     </div>
@@ -352,7 +336,6 @@ function NothingToOffer({
   course,
   draft,
   overLimitCount,
-  remaining,
   money: left,
   preferences,
   onShowOverLimit,
@@ -361,7 +344,6 @@ function NothingToOffer({
   course: TrayCourse;
   draft: CustomDraft;
   overLimitCount: number;
-  remaining: number | null;
   money: number | null;
   preferences: Preferences;
   onShowOverLimit(): void;
@@ -373,7 +355,6 @@ function NothingToOffer({
         <Minus size={25} />
       </span>
       <h2>Nincs a keretbe férő választás</h2>
-      {remaining !== null && <p>A kalóriakeretedből {calories(Math.max(0, remaining))} maradt erre a sorra.</p>}
       {left !== null && <p>A heti költségkeretedből {money(Math.max(0, left))} maradt erre a sorra.</p>}
       <button type="button" className="button secondary" onClick={onShowOverLimit}>
         Mutasd a kereten felülieket is
@@ -402,26 +383,23 @@ function RowDeck({
   dispatch,
   onOpenSettings,
 }: RowProps) {
-  const remaining = remainingCalories(draft, preferences, index);
   const left = remainingMoney(draft, index, dayMoney);
   return (
     <>
-      <RowHeading course={course} remaining={remaining} money={left} />
+      <RowHeading course={course} money={left} />
       <SwipeDeck
         plan={plan}
         day={day}
         candidates={dayCandidates(catalog, day)}
         buildOptions={loaded => courseDeck(loaded, draft, index, preferences, dayMoney).options}
-        target={remaining}
         priceTarget={left}
         teletalWeek={teletalWeek}
-        nouns={nouns(course)}
+        again={again(course)}
         empty={loaded => (
           <NothingToOffer
             course={course}
             draft={draft}
             overLimitCount={courseDeck(loaded, draft, index, preferences, dayMoney).overLimitCount}
-            remaining={remaining}
             money={left}
             preferences={preferences}
             onShowOverLimit={() => dispatch({ type: 'showOverLimit', day })}
@@ -440,17 +418,12 @@ function RowDeck({
 
 /** An extra: a list of the day's dishes, where a tap puts one on the row. */
 function ExtraList({ day, index, course, draft, catalog, preferences, dayMoney, dispatch, onOpenSettings }: RowProps) {
-  const {
-    options,
-    remaining,
-    money: left,
-    overLimitCount,
-  } = courseDeck(dayCandidates(catalog, day), draft, index, preferences, dayMoney);
+  const { options, money: left, overLimitCount } = courseDeck(dayCandidates(catalog, day), draft, index, preferences, dayMoney);
   const picked = draft.rows[index]?.dish;
   const canShowMore = overLimitCount > 0 && !draft.overLimit.includes(course);
   return (
     <>
-      <RowHeading course={course} remaining={remaining} money={left} />
+      <RowHeading course={course} money={left} />
       {options.length ? (
         <ul className="extra-list" aria-label={trayCourseNames[course]}>
           {options.map(option => {
@@ -489,7 +462,6 @@ function ExtraList({ day, index, course, draft, catalog, preferences, dayMoney, 
             course={course}
             draft={draft}
             overLimitCount={overLimitCount}
-            remaining={remaining}
             money={left}
             preferences={preferences}
             onShowOverLimit={() => dispatch({ type: 'showOverLimit', day })}

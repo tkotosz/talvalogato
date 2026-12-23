@@ -1,11 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import type { CatalogDish, WeekKey } from '../../core/types.ts';
-import { loadMenuCatalog } from '../menu-client.ts';
-import { useLoad } from '../useLoad.ts';
+import type { CatalogDish } from '../../core/types.ts';
 
 interface CodeGroupData {
-  id: string;
   label: string;
   codes: Set<string>;
   /** Codes matching the search, with their menu names. */
@@ -24,9 +21,9 @@ function groupedCodes(catalog: CatalogDish[], query: string): CodeGroupData[] {
   const codeQuery = query.replace(/^menu\s+/, '');
   const exactCode = catalog.some(dish => dish.code.toLowerCase() === codeQuery);
   const groups = new Map<string, CodeGroupData>();
-  for (const { section, groupId = section, category, code, menuName } of catalog) {
-    const group = groups.get(groupId) ?? { id: groupId, label: category, codes: new Set(), matches: new Map() };
-    groups.set(groupId, group);
+  for (const { category, code, menuName } of catalog) {
+    const group = groups.get(category) ?? { label: category, codes: new Set(), matches: new Map() };
+    groups.set(category, group);
     group.codes.add(code);
     const match = exactCode ? code.toLowerCase() === codeQuery : searchText(`${code} ${menuName} ${category}`).includes(query);
     if (match && !group.matches.has(code)) group.matches.set(code, menuName);
@@ -113,20 +110,18 @@ function CodeGroup({
 }
 
 export function CodeFilter({
-  week,
+  catalog,
   excludedCodes,
   onChange,
 }: {
-  week: WeekKey;
+  catalog: CatalogDish[];
   excludedCodes: string[];
   onChange(codes: string[]): void;
 }) {
   const [query, setQuery] = useState('');
-  const { state, retry } = useLoad(week, signal => loadMenuCatalog(week, signal));
   const excluded = new Set(excludedCodes);
   const search = searchText(query);
-  const catalog = state.phase === 'ready' ? state.value : null;
-  const groups = useMemo(() => groupedCodes(catalog ?? [], search), [catalog, search]);
+  const groups = useMemo(() => groupedCodes(catalog, search), [catalog, search]);
 
   function setIncluded(codes: Iterable<string>, included: boolean) {
     const next = new Set(excluded);
@@ -159,19 +154,16 @@ export function CodeFilter({
             <strong>Kizárt kódok</strong> {excludedCodes.join(', ')}
           </p>
         )}
-        {state.phase === 'loading' ? (
-          <p role="status">Ételkódok betöltése…</p>
-        ) : state.phase === 'error' ? (
-          <p role="alert">
-            {state.message}{' '}
-            <button type="button" className="text-button" onClick={retry}>
-              Újra
-            </button>
-          </p>
-        ) : groups.length ? (
+        {groups.length ? (
           <ul className="code-groups">
             {groups.map(group => (
-              <CodeGroup key={group.id} group={group} excluded={excluded} setIncluded={setIncluded} searching={Boolean(search)} />
+              <CodeGroup
+                key={group.label}
+                group={group}
+                excluded={excluded}
+                setIncluded={setIncluded}
+                searching={Boolean(search)}
+              />
             ))}
           </ul>
         ) : (

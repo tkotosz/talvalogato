@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { calorieSum } from '../src/core/calories.ts';
 import {
   courseDeck,
   customOption,
   dishOption,
-  emptyTray,
   groupedDishes,
   pickedDishes,
-  remainingCalories,
   remainingMoney,
   rowChoiceCounts,
-  totalCalories,
   trayCourses,
-  withCourse,
   withQuantity,
 } from '../src/core/custom.ts';
 import {
@@ -23,8 +20,8 @@ import {
   type PlannerContext,
   type PlannerState,
 } from '../src/core/planner.ts';
-import { calorieLimit, cartLines, moneyLeft, newPreferences, orderSummary, restorePlan } from '../src/core/planning.ts';
-import type { Allergen, CustomCourse, CustomDraft, Day, Dish, Preferences } from '../src/core/types.ts';
+import { cartLines, moneyLeft, newPreferences, orderSummary, restorePlan } from '../src/core/planning.ts';
+import type { CustomCourse, Day, Dish, Preferences } from '../src/core/types.ts';
 
 /** The week the tests plan. */
 const w48 = '2026-W48';
@@ -34,20 +31,13 @@ const weeks = [{ key: '2026-W48' }];
 
 function dish(code: string, course: CustomCourse, kcal: number | null, day: Day = 3, price = 1000): Dish {
   return {
-    id: `${day}:1:${code}`,
+    id: `${day}:${code}`,
     day,
-    type: 1,
     code,
-    kind: course === 'soup' ? 'soup' : course === 'dessert' ? 'dessert' : 'main',
     name: `${code} dish`,
     price,
-    section: course,
-    groupId: course,
     category: course,
-    cuisine: null,
     menuName: code,
-    weekend: false,
-    pickerEligible: true,
     course,
     kcal,
   };
@@ -65,7 +55,6 @@ const salad = dish('D1', 'cold', 350, 3, 1500);
 // A Teletál set menu: soup and main as one line, without a course of its own.
 const setMenu: Dish = {
   ...dish('M1', 'main', 900),
-  kind: 'menu',
   course: null,
   name: 'Leves / Főétel',
   menuName: 'Menü 1',
@@ -77,7 +66,7 @@ const setMenu: Dish = {
 // A whole-day Teletál menu, which a set-menu row offers next to the lunch menus.
 const fullDayMenu: Dish = {
   ...setMenu,
-  id: '3:1:Z10',
+  id: '3:Z10',
   code: 'Z10',
   name: 'Reggeli / Ebéd / Vacsora',
   menuName: 'Full Day',
@@ -98,7 +87,6 @@ const catalog = [
   ...[4, 5].map(day => dish('A1', 'soup', 300, day)),
 ];
 const context: PlannerContext = { weeks, catalog, now };
-const limited: Preferences = { ...newPreferences, limitCalories: true, calories: 1000, tolerance: 10 };
 
 function run(state: PlannerState, ...actions: PlannerAction[]): PlannerState {
   return actions.reduce((current, action) => reducePlanner(current, action, context), state);
@@ -182,10 +170,8 @@ test('a row orders up to nine portions of its dish, counted in the totals, the l
   assert.equal(draft(run(state, { type: 'emptyCourse', day: 3, row: 0 })).rows[0]!.quantity, undefined);
 
   // Every portion counts: what is left of the limit is shared by the portions of the row being picked.
-  assert.equal(totalCalories(pickedDishes(draft(state))), soup.kcal! * 3);
-  assert.equal(remainingCalories(draft(state), limited, 1), calorieLimit(limited) - soup.kcal! * 3);
-  assert.equal(remainingCalories(withQuantity(draft(state), 0, 1), limited, 0), calorieLimit(limited));
-  // The same for money: three portions of the soup leave a third of the forints for each.
+  assert.equal(calorieSum(pickedDishes(draft(state))).kcal, soup.kcal! * 3);
+  // Three portions of the soup leave a third of the forints for each.
   assert.equal(remainingMoney(draft(state), 1, 5000), 5000 - soup.price * 3);
   assert.equal(remainingMoney(draft(state), 0, 5000), Math.floor(5000 / 3));
   assert.equal(remainingMoney(withQuantity(draft(state), 0, 1), 0, 5000), 5000);
@@ -250,7 +236,7 @@ test('picking dishes returns to the tray, and the day is saved when the user lea
     ['A1', 'I1', 'D1'],
   );
   assert.equal(saved.price, 800 + 2000 + 1500);
-  assert.equal(saved.kcal, 1350);
+  assert.equal(calorieSum(saved.dishes).kcal, 1350);
   assert.equal(state.plans[w48]!.custom[3], undefined);
   state = run(state, { type: 'openDay', day: 3 });
   assert.equal(plannerView(state, context).dayDone, true, 'the saved day reopens finished');
@@ -332,7 +318,7 @@ test('a set-menu row offers lunch and full-day menus; a menu alone is saved as t
   const saved = state.plans[w48]!.slots[3]!;
   assert.equal(saved.kind, 'custom');
   assert.equal(saved.title, 'Menü 1 kiegészítőkkel');
-  assert.equal(saved.kcal, 930);
+  assert.equal(calorieSum(saved.dishes).kcal, 930);
   assert.deepEqual(
     cartLines({ slots: { 3: saved } }).map(({ code, quantity }) => [code, quantity]),
     [
@@ -356,16 +342,6 @@ test('set menus sit next to anything, two menus are a plain combined day, and a 
   assert.equal(state.plans[w48]!.slots[3]!.title, 'Saját menü', 'two set menus have no single name');
 });
 
-test('with a calorie limit the set menu that fills what is left best comes first', () => {
-  const lightMenu: Dish = { ...setMenu, id: '3:1:M3', code: 'M3', kcal: 600 };
-  const limitedMenus = [setMenu, fullDayMenu, lightMenu];
-  const tray = withCourse(emptyTray(), 'menu');
-  assert.deepEqual(
-    courseDeck(limitedMenus, tray, 0, limited, null).options.map(option => option.dishes[0]!.code),
-    ['Z10', 'M1', 'M3'],
-  );
-});
-
 test('trays saved in earlier shapes open as rows, a set menu after any breakfast', () => {
   const plan = restorePlan({
     id: 'p',
@@ -384,53 +360,16 @@ test('trays saved in earlier shapes open as rows, a set menu after any breakfast
   });
 });
 
-test('a calorie limit offers only dishes that fit what is left, hides unknown calories, and lets the user go over', () => {
-  let state = pickDish(customDay(limited), bigSoup);
-  state = run(state, { type: 'openStage', day: 3, stage: 1 });
-  const mains = courseDeck(catalog, draft(state), 1, limited, null);
-  assert.equal(mains.remaining, 600);
-  assert.deepEqual(mains.options, []);
-  assert.equal(mains.overLimitCount, 2);
-  assert.equal(run(state, { type: 'pickCourse', day: 3, dish: main }), state, 'an over-limit dish cannot be picked unasked');
-
-  state = run(state, { type: 'showOverLimit', day: 3 });
-  assert.deepEqual(
-    courseDeck(catalog, draft(state), 1, limited, null).options.map(option => option.id),
-    [main.id, bigMain.id],
-  );
-  state = run(state, { type: 'pickCourse', day: 3, dish: main }, { type: 'addCourse', day: 3, course: 'dessert' });
-  state = run(state, { type: 'addCourse', day: 3, course: 'drink' });
-  assert.deepEqual(courseDeck(catalog, draft(state), 2, limited, null).options, []);
-  assert.deepEqual(courseDeck(catalog, draft(state), 3, limited, null).options, [], 'drinks without calorie data are hidden');
-  state = run(state, { type: 'navigate', step: 'overview' });
-
-  const saved = state.plans[w48]!.slots[3]!;
-  assert.equal(saved.kcal, 1200);
-  assert.equal(saved.custom?.overLimit, true);
-  const order = orderSummary(state.plans[w48]!, [3, 4, 5, 6, 7], catalog, limited);
-  assert.deepEqual(order.issues, {});
-  assert.deepEqual(
-    order.lines.map(({ day, code }) => `${day}:${code}`),
-    ['3:A2', '3:I1'],
-  );
-});
-
-test('dishes that fit come first, smallest overshoot next, and code exclusions apply to every row', () => {
-  const tray = { ...emptyTray(), overLimit: ['dessert' as const] };
-  const withSoup: CustomDraft = { ...tray, rows: [{ course: 'soup', dish: dish('A9', 'soup', 800) }, { course: 'dessert' }] };
-  assert.deepEqual(
-    courseDeck(catalog, withSoup, 1, limited, null).options.map(option => option.dishes[0]!.code),
-    ['S2', 'S1'],
-  );
+test('excluded codes leave every row, and an excluded dish cannot be picked', () => {
   const excluding = { ...newPreferences, filterCodes: true, excludedCodes: ['A1'] };
+  const state = run(customDay(excluding), { type: 'openStage', day: 3, stage: 0 });
   assert.deepEqual(
-    courseDeck(catalog, withCourse(tray, 'soup'), 0, excluding, null).options.map(option => option.dishes[0]!.code),
+    courseDeck(catalog, draft(state), 0, excluding, null)
+      .options.filter(option => option.dishes[0]!.day === 3)
+      .map(option => option.dishes[0]!.code),
     ['A2'],
   );
-  assert.deepEqual(
-    courseDeck(catalog, withCourse(tray, 'drink'), 0, newPreferences, null).options.map(option => option.kcal),
-    [null],
-  );
+  assert.equal(run(state, { type: 'pickCourse', day: 3, dish: soup }), state);
 });
 
 test('editing a saved day puts its dishes back on the tray, and the saved day stays until the user leaves the day', () => {
@@ -452,20 +391,17 @@ test('editing a saved day puts its dishes back on the tray, and the saved day st
   assert.equal(state.editingDay, null);
 });
 
-test('custom days send each dish as its own cart line, and totals stay unknown when a dish lacks calories', () => {
-  const option = customOption(
-    {
-      rows: [
-        { course: 'soup', dish: soup },
-        { course: 'drink', dish: drink },
-      ],
-      stage: 'overview',
-      overLimit: [],
-    },
-    newPreferences,
-  )!;
-  assert.equal(option.kcal, null);
-  assert.equal(totalCalories([soup, pickle]), 330);
+test('custom days send each dish as its own cart line, and the calories say when a dish has none', () => {
+  const option = customOption({
+    rows: [
+      { course: 'soup', dish: soup },
+      { course: 'drink', dish: drink },
+    ],
+    stage: 'overview',
+    overLimit: [],
+  })!;
+  assert.deepEqual(calorieSum(option.dishes), { kcal: 300, known: 1, missing: 1 });
+  assert.deepEqual(calorieSum([soup, pickle]), { kcal: 330, known: 2, missing: 0 });
   assert.deepEqual(
     cartLines({ slots: { 3: option, 4: option } }).map(({ code, quantity }) => [code, quantity]),
     [
@@ -481,30 +417,15 @@ test('skipping the whole day ends a tray in progress', () => {
   assert.equal(state.plans[w48]!.custom[3], undefined);
 });
 
-test('a row leaves out filtered dishes, and a dish the current data marks with an excluded allergen cannot be picked', () => {
-  const noMilk: Preferences = { ...newPreferences, filterAllergens: true, excludedAllergens: ['milk'] };
-  const labeled = (item: Dish, allergens: Allergen[] | null): Dish => ({
-    ...item,
-    components: [{ name: item.name, kcal: item.kcal ?? 0, photo: null, allergens, ingredients: null }],
-  });
-  const current = catalog.map(item => labeled(item, item.code === 'I1' ? ['milk'] : item.code === 'I2' ? null : []));
-  assert.deepEqual(
-    courseDeck(current, draft(customDay(noMilk)), 1, noMilk, null).options.map(option => option.dishes[0]?.code),
-    [],
-    'milk and unknown allergens both leave the deck',
-  );
-
-  const state = run(customDay(noMilk), { type: 'openStage', day: 3, stage: 1 });
-  const withCurrent = (action: PlannerAction) => reducePlanner(state, action, { ...context, catalog: current });
-  // The dish as the user's card had it claims no allergens; the current data says milk.
-  assert.equal(withCurrent({ type: 'pickCourse', day: 3, dish: labeled(main, []) }), state);
-});
-
 test('each kind of row counts its choices under the settings, and what the day offers at all', () => {
   const day3 = catalog.filter(item => item.day === 3);
-  const { allowed, available } = rowChoiceCounts(day3, { ...newPreferences, diet: 'vegan' });
+  const { allowed, available } = rowChoiceCounts(day3, {
+    ...newPreferences,
+    filterCodes: true,
+    excludedCodes: ['A1', 'A2', 'M1'],
+  });
   assert.deepEqual(available, { breakfast: 0, menu: 2, soup: 2, main: 2, cold: 1, pickle: 1, bread: 0, dessert: 2, drink: 1 });
-  assert.deepEqual(allowed, { breakfast: 0, menu: 0, soup: 0, main: 0, cold: 0, pickle: 0, bread: 0, dessert: 0, drink: 0 });
+  assert.deepEqual(allowed, { ...available, menu: 1, soup: 0 });
 });
 
 test('a weekly spending limit offers what the other days and the rest of the tray leave, and lets the user go over', () => {
@@ -552,13 +473,4 @@ test('a weekly spending limit offers what the other days and the rest of the tra
   const order = orderSummary(state.plans[w48]!, eligible, catalog, spending);
   assert.deepEqual(order.issues, {});
   assert.equal(order.total, 4800);
-});
-
-test('the calorie limit and the spending limit together offer only dishes within both', () => {
-  const both: Preferences = { ...limited, limitSpending: true, weeklyBudget: 1900 };
-  const state = run(customDay(both), { type: 'openStage', day: 3, stage: 0 }, { type: 'pickCourse', day: 3, dish: soup });
-  // 800 kcal and 1,100 Ft are left: the 700 kcal main costs 2,000 Ft and the 1,000 Ft main has 1,400 kcal.
-  const mains = courseDeck(catalog, draft(state), 1, both, 1900);
-  assert.deepEqual(mains.options, []);
-  assert.equal(mains.overLimitCount, 2);
 });

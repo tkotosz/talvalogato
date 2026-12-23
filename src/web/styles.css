@@ -498,6 +498,40 @@ main {
   font-size: 0.89rem;
   margin-top: 7px;
 }
+.menu-file {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 20px;
+  padding: 14px;
+  border: 1px dashed #b9c9b1;
+  border-radius: 12px;
+}
+.menu-file.dragging {
+  background: #edf6dd;
+  border-color: var(--green);
+}
+.menu-file > p:not(.form-error) {
+  color: var(--muted);
+  font-size: 0.89rem;
+}
+.week-card .menu-file-button {
+  position: relative;
+  display: flex;
+  margin: 0;
+  cursor: pointer;
+}
+/* The input covers its label, so it can be reached by keyboard and shows the focus outline there. */
+.menu-file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.menu-file-button:focus-within {
+  outline: 3px solid #60974d;
+  outline-offset: 3px;
+}
 .select-wrap,
 .field-wrap {
   color: var(--muted);
@@ -636,148 +670,7 @@ main {
 .preferences-dialog .code-filter-results {
   max-height: min(32dvh, 365px);
 }
-/* Diet, allergen and dislike filters */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.preference-section {
-  border: 0;
-  padding: 0 0 12px;
-  margin: 12px 0 0;
-  min-inline-size: 0;
-}
-fieldset.preference-section {
-  border-bottom: 1px solid var(--line);
-}
-.preference-section legend {
-  padding: 0;
-  margin-bottom: 8px;
-  font-size: 0.91rem;
-  font-weight: 700;
-}
-.preference-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.preference-options label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 4px 11px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--paper);
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.preference-options input {
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  flex: none;
-  accent-color: var(--green);
-}
-.preference-hint {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 0.86rem;
-  line-height: 1.4;
-}
-.allergen-notice {
-  padding: 9px 12px 10px;
-  border-left: 3px solid #d9a441;
-  border-radius: 4px 10px 10px 4px;
-  background: #fff8e8;
-  color: #5c4113;
-  font-size: 0.86rem;
-  line-height: 1.45;
-}
-.allergen-notice-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 3px;
-  font-weight: 750;
-  color: #6a4512;
-}
-.pick-list {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
-}
-.pick-list > li:first-child {
-  border-top: 0;
-}
-.pick-list input {
-  width: 17px;
-  height: 17px;
-  flex: none;
-  accent-color: var(--green);
-}
-.own-dislike {
-  margin-top: 12px;
-}
-.own-dislike label {
-  display: block;
-  margin-bottom: 6px;
-  font-size: 0.88rem;
-  font-weight: 700;
-}
-.own-dislike-field {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.own-dislike-field input {
-  flex: 1 1 120px;
-  min-width: 0;
-  min-height: 42px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font: inherit;
-}
-.own-dislike-field .button {
-  flex: none;
-  min-height: 42px;
-  padding-inline: 12px;
-}
-.own-dislikes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  list-style: none;
-  padding: 0;
-  margin: 10px 0 0;
-}
-.own-dislikes li {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 2px 2px 11px;
-  border-radius: 20px;
-  background: #edf6dd;
-  font-size: 0.88rem;
-  font-weight: 650;
-}
-.own-dislikes button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
+
 .meal-allergens {
   margin-top: 10px;
   color: var(--muted);
@@ -795,9 +688,6 @@ fieldset.preference-section {
 }
 .meal-allergens a svg {
   vertical-align: -1px;
-}
-.tag-mark {
-  background: #e8f5c6;
 }
 .active-filters {
   color: var(--muted);
@@ -931,57 +821,6 @@ fieldset.preference-section {
   font-size: 0.82rem;
   line-height: 1.25;
 }
-.menu-choices h2 {
-  margin: 10px 0 14px;
-  font-size: 1.35rem;
-}
-.menu-choices ul {
-  display: grid;
-  gap: 10px;
-  padding: 0;
-  list-style: none;
-}
-.menu-choice {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--paper);
-  color: var(--ink);
-  text-align: left;
-}
-.menu-choice:hover {
-  border-color: #9ab281;
-  background: #fbfdf7;
-}
-.menu-choice-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #e8f5c6;
-  color: var(--green);
-}
-.menu-choice-text {
-  display: grid;
-  gap: 2px;
-}
-.menu-choice-text strong {
-  font-size: 1rem;
-}
-.menu-choice-text span {
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-.menu-choice > svg {
-  color: var(--green);
-}
-.editing-note,
 .review-note {
   color: var(--muted);
   margin: 9px 0;
@@ -1027,16 +866,6 @@ fieldset.preference-section {
 .day-budget svg {
   flex: none;
 }
-.row-budgets {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-  margin-inline-start: auto;
-}
-.row-budgets .day-budget {
-  margin-inline-start: 0;
-}
 .day-calories,
 .week-spending {
   display: flex;
@@ -1052,11 +881,10 @@ fieldset.preference-section {
 .week-spending svg {
   flex: none;
 }
-.day-calories.over,
 .week-spending.over {
   color: #754c16;
 }
-/* The two limit lines read as one block. */
+/* The two lines read as one block. */
 .day-calories + .week-spending {
   margin-top: -10px;
 }
@@ -1237,7 +1065,7 @@ fieldset.preference-section {
   font-size: 0.88rem;
   color: var(--muted);
 }
-.course-list li > span:last-child {
+.course-list li > span + span {
   color: var(--ink);
   white-space: nowrap;
   font-weight: 620;
@@ -1259,10 +1087,6 @@ fieldset.preference-section {
   border-radius: 8px;
   padding: 6px 9px;
   font-size: 0.92rem;
-}
-.calorie-badge.over-target {
-  background: #fff1d5;
-  color: #754c16;
 }
 .price-badge.over-target {
   background: #fff1d5;
@@ -1375,14 +1199,6 @@ fieldset.preference-section {
 }
 .placeholder-card .button {
   margin-top: 6px;
-}
-.spinner {
-  width: 30px;
-  height: 30px;
-  border: 3px solid #e4efdd;
-  border-top-color: #457954;
-  border-radius: 50%;
-  animation: spin 0.75s linear infinite;
 }
 @keyframes spin {
   to {
@@ -2123,10 +1939,6 @@ button.code-group-title:hover {
 .review-menu .over-limit-note {
   margin-top: 0;
 }
-.meal-note {
-  color: #754c16;
-  font-weight: 650;
-}
 .info-note {
   display: flex;
   align-items: flex-start;
@@ -2361,17 +2173,6 @@ button.code-group-title:hover {
 .tray-idea .custom-hint {
   margin-top: 6px;
   font-size: 0.86rem;
-}
-.menu-choice-count {
-  font-weight: 650;
-  color: var(--green);
-}
-.menu-choice:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-.menu-choice:disabled .menu-choice-count {
-  color: var(--muted);
 }
 
 .custom-dish-menu {

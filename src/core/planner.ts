@@ -6,9 +6,7 @@ import {
   emptyTray,
   fitsRow,
   pickedDishes,
-  remainingCalories,
   remainingMoney,
-  totalCalories,
   totalPrice,
   withCourse,
   withoutDish,
@@ -225,7 +223,7 @@ export function reducePlanner(state: PlannerState, action: PlannerAction, contex
     const day = view.day;
     const draft = day === undefined ? undefined : plan?.custom[day];
     if (state.step !== 'meals' || !plan || day === undefined || !draft || !eligible.includes(day)) return state;
-    const option = customOption(withoutGenerated(draft), state.preferences);
+    const option = customOption(withoutGenerated(draft));
     if (!option && state.editingDay !== day) return state;
     const slots = { ...plan.slots };
     const custom = { ...plan.custom };
@@ -236,8 +234,8 @@ export function reducePlanner(state: PlannerState, action: PlannerAction, contex
   }
 
   /**
-   * Whether `dish` may fill the current course: still on the menu, allowed by the settings as the current menu data has it,
-   * and within the calorie and spending limits unless the user allowed more.
+   * Whether `dish` may fill the current course: still on the menu, allowed by the settings, and within the
+   * spending limit unless the user allowed more.
    */
   function canPick(draft: CustomDraft, dish: Dish): boolean {
     const index = draft.stage;
@@ -248,27 +246,23 @@ export function reducePlanner(state: PlannerState, action: PlannerAction, contex
     const current = dayCandidates(catalog, view.day!).find(item => item.day === dish.day && item.code === dish.code);
     const { preferences } = state;
     if (!current || dishIssue(current, preferences)) return false;
-    const remaining = remainingCalories(draft, preferences, index);
-    if (remaining !== null && !Number.isFinite(dish.kcal)) return false;
     const money = remainingMoney(draft, index, dayMoney());
-    const fits = (remaining === null || dish.kcal! <= remaining) && (money === null || dish.price <= money);
-    return fits || draft.overLimit.includes(course);
+    return money === null || dish.price <= money || draft.overLimit.includes(course);
   }
 
   /**
-   * The tray with newly generated dishes on the rows the generator fills, within the calories and the forints the rest of
-   * the tray leaves, or null when no menu is being generated.
+   * The tray with newly generated dishes on the rows the generator fills, within the forints the rest of the tray
+   * leaves, or null when no menu is being generated.
    */
   function withGeneratedMenu(draft: CustomDraft): CustomDraft | null {
     if (!draft.generator || !context.catalog) return null;
     const filled = draft.generator.rows;
     const kept = withoutGenerated(draft);
-    const used = totalCalories(pickedDishes(kept)) ?? 0;
     const forDay = dayMoney();
     const money = forDay === null ? null : forDay - totalPrice(pickedDishes(kept));
     const candidates = dayCandidates(context.catalog, view.day!);
     const courses = filled.map(index => kept.rows[index]!.course);
-    const generated = generateMenu(candidates, courses, state.preferences, draft.generator, used, money);
+    const generated = generateMenu(candidates, courses, state.preferences, draft.generator, money);
     const rows = kept.rows.map((row, index) => {
       const dish = filled.includes(index) ? generated.dishes[filled.indexOf(index)] : undefined;
       return dish ? { course: row.course, dish } : row;
@@ -299,7 +293,7 @@ export function reducePlanner(state: PlannerState, action: PlannerAction, contex
       stage: 'overview',
       overLimit: [],
     };
-    const option = customOption(generatedOnly, state.preferences);
+    const option = customOption(generatedOnly);
     if (!option) return state;
     if (selectionIssue(option, day, eligible, catalog, state.preferences)) {
       return withDraft(day, withGeneratedMenu);
@@ -417,7 +411,6 @@ export function reducePlanner(state: PlannerState, action: PlannerAction, contex
       );
 
     case 'setQuantity':
-      // Portions go over the calorie limit like any pick the user allows; the tray then says by how much.
       return withDraft(action.day, draft =>
         !draft.generator && draft.rows[action.row]?.dish ? withQuantity(draft, action.row, action.quantity) : null,
       );

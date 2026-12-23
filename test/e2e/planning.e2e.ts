@@ -1,37 +1,34 @@
-// Walks through the planner in Chrome at phone width, on the demo menu written to a scratch folder. The menu is served
-// without its demo flag, so the cart works; the last test turns the flag back on.
-// Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to use a browser other than the installed Chrome.
+// Walks through the planner in Chrome at phone width: on spreadsheets with invented dishes, and on the demo menu the app
+// starts with. Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to use a browser other than the installed Chrome.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdir, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { mkdir } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type Page } from 'playwright-core';
-import { demoMenu } from '../../src/scraper/demo.ts';
-import { writeMenuFiles } from '../../src/scraper/files.ts';
+import { addDays, isoWeek, todayInBudapest } from '../../src/core/weeks.ts';
+import { inventedSpreadsheet, workbook } from '../invented-menu.ts';
 
-const port = 4198;
+// Another port lets two runs, each on some of the tests, go at the same time.
+const port = Number(process.env.TALVALOGATO_TEST_PORT ?? 4198);
 const base = `http://127.0.0.1:${port}/`;
 const screenshots = new URL('./screenshots/', import.meta.url).pathname;
 let server: ChildProcess;
 let browser: Browser;
-let menuDir: string;
+
+/** The week `offset` weeks from now. */
+const weekFromNow = (offset: number) => isoWeek(addDays(todayInBudapest(), offset * 7));
 
 before(async () => {
-  menuDir = await mkdtemp(join(tmpdir(), 'talvalogato-menu-'));
-  const { weeks, menus } = demoMenu(new Date());
-  await writeMenuFiles(menuDir, { updatedAt: weeks.updatedAt, weeks: weeks.weeks }, menus);
   server = await startServer(port);
   await mkdir(screenshots, { recursive: true });
   const executablePath = process.env.TALVALOGATO_CHROME;
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
 });
 
-/** Starts the dev server on the demo menu and waits until it answers. */
+/** Starts the dev server and waits until it answers. */
 async function startServer(serverPort: number): Promise<ChildProcess> {
   const started = spawn(process.execPath, ['scripts/dev.mjs'], {
-    env: { ...process.env, TALVALOGATO_PORT: String(serverPort), TALVALOGATO_MENU_DIR: menuDir },
+    env: { ...process.env, TALVALOGATO_PORT: String(serverPort) },
     stdio: 'ignore',
   });
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -45,9 +42,9 @@ async function startServer(serverPort: number): Promise<ChildProcess> {
 after(async () => {
   await browser?.close();
   server?.kill();
-  if (menuDir) await rm(menuDir, { recursive: true, force: true });
 });
 
+/** Opens the app in a browser of its own, with the next two weeks' spreadsheets opened unless `demo` is set. */
 async function openPlanner({ demo = false, userAgent = undefined as string | undefined } = {}): Promise<{
   page: Page;
   errors: string[];
@@ -64,22 +61,27 @@ async function openPlanner({ demo = false, userAgent = undefined as string | und
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  if (demo) {
-    await page.route('**/api/weeks', async route => {
-      const response = await route.fetch();
-      await route.fulfill({ response, json: { ...(await response.json()), demo: true } });
-    });
-  }
   await page.goto(base);
   await waitForWeek(page);
+  // The week opened last is the one shown.
+  if (!demo) for (const offset of [2, 1]) await openSpreadsheet(page, weekFromNow(offset));
   return { page, errors };
 }
+
+async function openSpreadsheet(page: Page, week: string) {
+  const { name, data } = inventedSpreadsheet(week);
+  await chooseFile(page, name, data);
+  await page.locator('.menu-updated').waitFor();
+  await page.waitForFunction(week => document.querySelector<HTMLSelectElement>('#week')?.value === week, week);
+}
+const chooseFile = (page: Page, name: string, data: ArrayBuffer) =>
+  page.locator('.menu-file input').setInputFiles({ name, mimeType: 'application/vnd.ms-excel', buffer: Buffer.from(data) });
 
 const waitForWeek = (page: Page) =>
   page.waitForFunction(() => !document.querySelector<HTMLButtonElement>('.step-bar button.primary')?.disabled, null, {
     timeout: 30_000,
   });
-const waitForDeck = (page: Page) => page.waitForFunction(() => !document.querySelector('.spinner'), null, { timeout: 60_000 });
+const waitForDeck = (page: Page) => page.locator('.swipe-card, .placeholder-card').first().waitFor();
 const currentDay = (page: Page) => page.locator('.week-progress [aria-current="step"]').getAttribute('aria-label');
 
 /** Moves on with Következő nap and waits until the day strip shows the next day. */
@@ -159,14 +161,15 @@ test('settings, editing from the overview, resuming, and a second week planned a
   await decide(page, 'Kiválasztom');
 
   await page.getByRole('button', { name: 'Beállítások' }).click();
-  await page.getByLabel('Napi kalóriakeret').check();
-  await page.locator('#target').fill('700');
+  // The lunch menu just picked, one of four codes, is excluded.
+  await page.getByLabel('Teletál-kódok szűrése').check();
+  await page.getByRole('checkbox', { name: 'Menük' }).uncheck();
   await page.screenshot({ path: `${screenshots}settings.png`, fullPage: true });
   await page.getByRole('button', { name: 'Mentés' }).click();
   await page.locator('dialog[open]').waitFor({ state: 'detached' });
   await page.locator('.step-progress').getByRole('button', { name: 'Áttekintés' }).click();
   await page.locator('.review').waitFor();
-  assert.match(await page.locator('.review-row').first().innerText(), /Kalóriakereten felül/);
+  assert.match(await page.locator('.review-row').first().innerText(), /Kizárt Teletál-kód/);
 
   await page.locator('.review-row').first().click();
   assert.ok((await currentDay(page))?.startsWith(firstDay));
@@ -302,42 +305,6 @@ test('a set menu with an extra, a day built course by course with a removed row,
   assert.deepEqual(errors, []);
 });
 
-test('a calorie limit hides what does not fit and lets the user go over for a component', async () => {
-  const { page, errors } = await openPlanner();
-  await page.getByRole('button', { name: 'Beállítások' }).click();
-  await page.getByLabel('Napi kalóriakeret').check();
-  await page.locator('#target').fill('700');
-  await page.locator('#tolerance').fill('0');
-  await page.getByRole('button', { name: 'Mentés' }).click();
-  await page.locator('dialog[open]').waitFor({ state: 'detached' });
-  await page.getByText('Szűrők:').waitFor();
-  await page.screenshot({ path: `${screenshots}week-filters.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Válogatás indítása' }).click();
-  const text = async (selector: string) => (await page.locator(selector).innerText()).replace(/\s/g, '');
-  assert.match(await text('.day-calories'), /^Ma0kcal·még700kcalanapikeretből$/);
-  await addRows(page, 'Leves', 'Főétel');
-  await pickFromOverview(page, 'Leves');
-
-  await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
-  await waitForDeck(page);
-  const showOver = page.getByRole('button', { name: 'Mutasd a kereten felülieket is' });
-  const nothingFits = (await showOver.count()) > 0;
-  if (nothingFits) {
-    await page.screenshot({ path: `${screenshots}custom-nothing-fits.png`, fullPage: true });
-    await showOver.click();
-    await waitForDeck(page);
-  }
-  await page.getByRole('button', { name: 'Kiválasztom' }).click();
-  await page.locator('.custom-summary').waitFor();
-  assert.match(await text('.day-calories'), nothingFits ? /kcal-valanapikeretfelett$/ : /^Ma\d+kcal·még\d+kcalanapikeretből$/);
-  await page.locator('.step-progress').getByRole('button', { name: 'Áttekintés' }).click();
-  const row = page.locator('.review-row', { hasText: 'Saját menü' });
-  await row.waitFor();
-  if (nothingFits) assert.match(await row.innerText(), /Kereten felül, engedélyezve/);
-  assert.equal(await page.getByRole('button', { name: 'Kosárhoz adás' }).isDisabled(), false);
-  assert.deepEqual(errors, []);
-});
-
 test('a weekly spending limit shows what is left, hides what does not fit, and still lets the week go to the cart', async () => {
   const { page, errors } = await openPlanner();
   const text = async (selector: string) => (await page.locator(selector).innerText()).replace(/\s/g, '');
@@ -373,14 +340,8 @@ test('a weekly spending limit shows what is left, hides what does not fit, and s
   assert.deepEqual(errors, []);
 });
 
-test('an idea fills soup and main within the calorie limit, and a kept idea stays on the tray', async () => {
+test('an idea fills soup and main, and a kept idea stays on the tray', async () => {
   const { page, errors } = await openPlanner();
-  await page.getByRole('button', { name: 'Beállítások' }).click();
-  await page.getByLabel('Napi kalóriakeret').check();
-  await page.locator('#target').fill('1500');
-  await page.locator('#tolerance').fill('0');
-  await page.getByRole('button', { name: 'Mentés' }).click();
-  await page.locator('dialog[open]').waitFor({ state: 'detached' });
   await page.getByRole('button', { name: 'Válogatás indítása' }).click();
 
   await addRows(page, 'Leves', 'Főétel');
@@ -391,13 +352,11 @@ test('an idea fills soup and main within the calorie limit, and a kept idea stay
   assert.equal(await card.locator('.course-list li').count(), 2, 'soup and main');
   await page.screenshot({ path: `${screenshots}generated.png`, fullPage: true });
 
-  // Each rejected menu is replaced by another one that still fits the limit.
+  // Each rejected menu is replaced by another one.
   const menus = new Set<string>();
   for (let round = 0; round < 4; round++) {
     const text = (await card.locator('.course-list').textContent()) ?? '';
     menus.add(text);
-    const kcal = Number((await card.locator('.calorie-badge').innerText()).replace(/[^\d,]/g, '').replace(',', '.'));
-    assert.ok(kcal <= 1500, `${kcal} kcal fits the 1500 kcal limit`);
     await page.getByRole('button', { name: 'Másikat kérek' }).click();
     await page.waitForFunction(before => document.querySelector('.swipe-card .course-list')?.textContent !== before, text);
   }
@@ -424,34 +383,17 @@ test('an idea fills soup and main within the calorie limit, and a kept idea stay
   assert.deepEqual(errors, []);
 });
 
-test('diet and allergen filters: decks follow the filters, and ordering reminds to check allergens', async () => {
+test('a card links to its line on Teletál, and ordering reminds to check allergens', async () => {
   const { page, errors } = await openPlanner();
-  await page.getByRole('button', { name: 'Beállítások' }).click();
-  await page.getByLabel('Vegán').check();
-  await page.getByLabel('Allergének kizárása').check();
-  // The demo has two vegan mains a day, and at most one of them has sesame.
-  await page.getByLabel('Szezámmag').check();
-  await page.screenshot({ path: `${screenshots}diet-settings.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Mentés' }).click();
-  await page.locator('dialog[open]').waitFor({ state: 'detached' });
-
-  // Teletál's set menus are not vegan, so their add button is off, and a note says why.
   await page.getByRole('button', { name: 'Válogatás indítása' }).click();
-  assert.equal(await page.locator('.tray-add').getByRole('button', { name: 'Teletál menü' }).isDisabled(), true);
-  await page.getByText(/A beállításaid miatt ma nem választható:.*teletál menü/).waitFor();
-  await page.screenshot({ path: `${screenshots}diet-tray.png`, fullPage: true });
-
   await addRows(page, 'Főétel');
   await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
   await waitForDeck(page);
   const card = page.locator('.meal-card').first();
-  assert.equal(await card.locator('.tag-mark', { hasText: /^Vegán$/ }).count(), 1);
-  const allergens = await card.locator('.meal-allergens').innerText();
-  assert.match(allergens, /^Allergének a Teletál szerint:/);
-  assert.doesNotMatch(allergens, /szezámmag/);
+  assert.match(await card.locator('.meal-allergens').innerText(), /^Allergének a Teletál szerint: nincs adat/);
   const teletal = card.getByRole('link', { name: /Ellenőrzés a Teletálon/ });
-  assert.match((await teletal.getAttribute('href'))!, /^https:\/\/www\.teletal\.hu\/etlap\/\d+#VF\d_\d$/);
-  await page.screenshot({ path: `${screenshots}diet-card.png`, fullPage: true });
+  assert.match((await teletal.getAttribute('href'))!, /^https:\/\/www\.teletal\.hu\/etlap\/\d+#V?F\d_\d$/);
+  await page.screenshot({ path: `${screenshots}card.png`, fullPage: true });
   await page.getByRole('button', { name: 'Kiválasztom' }).click();
   await page.locator('.custom-summary').waitFor();
 
@@ -466,19 +408,61 @@ test('diet and allergen filters: decks follow the filters, and ordering reminds 
   assert.deepEqual(errors, []);
 });
 
-test('the demo says so and leaves out the cart', async () => {
+test('without a spreadsheet the app runs on invented dishes, adds up the day and leaves out the cart', async () => {
   const { page, errors } = await openPlanner({ demo: true });
-  assert.match(await page.locator('.demo-banner').innerText(), /Bemutató változat/);
+  assert.match(await page.locator('.demo-banner').innerText(), /Bemutató étlap/);
   assert.equal(await page.locator('.menu-updated').count(), 0);
-  assert.doesNotMatch(await page.locator('.unofficial-notice').innerText(), /Teletál tulajdonai/);
+  assert.doesNotMatch(await page.locator('.unofficial-notice').innerText(), /Teletál tulajdona/);
   await page.screenshot({ path: `${screenshots}demo-week.png`, fullPage: true });
 
   await page.getByRole('button', { name: 'Válogatás indítása' }).click();
-  await decide(page, 'Kiválasztom');
+  await addRows(page, 'Leves', 'Főétel');
+  assert.equal(await page.locator('.day-calories').count(), 0, 'nothing to add up yet');
+  await pickFromOverview(page, 'Leves');
+  const total = async () => Number(/Ma ([\d,]+)/.exec(await page.locator('.day-calories').innerText())![1]!.replace(',', '.'));
+  const soup = await total();
+  await pickFromOverview(page, 'Főétel');
+  assert.ok((await total()) > soup);
+  await page.screenshot({ path: `${screenshots}demo-tray.png`, fullPage: true });
   await page.locator('.step-progress').getByRole('button', { name: 'Áttekintés' }).click();
   await page.locator('.review').waitFor();
   assert.equal(await page.getByRole('button', { name: 'Kosárhoz adás' }).count(), 0);
   await page.screenshot({ path: `${screenshots}demo-overview.png`, fullPage: true });
+
+  // The plan of the invented week does not reach the real one, even though it is the same week.
+  await page.locator('.step-progress').getByRole('button', { name: 'Hét' }).click();
+  await openSpreadsheet(page, weekFromNow(1));
+  assert.equal(await page.locator('.demo-banner').count(), 0);
+  await page.getByRole('button', { name: 'Válogatás indítása' }).waitFor();
+  assert.deepEqual(errors, []);
+});
+
+test('a spreadsheet can be dropped on the page, stays open after a reload, and a wrong file says what is wrong', async () => {
+  const { page, errors } = await openPlanner({ demo: true });
+  const alert = page.locator('.menu-file [role=alert]');
+  await chooseFile(page, 'x.xls', workbook({ Munka1: [['x']] }));
+  await alert.filter({ hasText: 'Ez nem a Teletál heti étlapja' }).waitFor();
+  const { name, data } = inventedSpreadsheet(weekFromNow(-1));
+  await chooseFile(page, name, data);
+  await alert.filter({ hasText: 'Erre a hétre már nem rendelhetsz' }).waitFor();
+  await page.screenshot({ path: `${screenshots}wrong-file.png`, fullPage: true });
+  assert.equal(await page.locator('.demo-banner').count(), 1, 'the invented menu stays');
+
+  const dropped = inventedSpreadsheet(weekFromNow(1));
+  const transfer = await page.evaluateHandle(
+    ({ name, bytes }) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([new Uint8Array(bytes)], name));
+      return transfer;
+    },
+    { name: dropped.name, bytes: [...new Uint8Array(dropped.data)] },
+  );
+  await page.locator('.menu-file').dispatchEvent('drop', { dataTransfer: transfer });
+  await page.locator('.menu-updated', { hasText: 'Étlap megnyitva: ma' }).waitFor();
+  assert.equal(await page.locator('.demo-banner').count(), 0);
+  await page.reload();
+  await page.locator('.menu-updated').waitFor();
+  assert.equal(await page.locator('#week option').count(), 1);
   assert.deepEqual(errors, []);
 });
 

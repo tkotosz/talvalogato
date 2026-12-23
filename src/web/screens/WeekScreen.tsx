@@ -1,38 +1,32 @@
 import { CalendarDays, Check, ChevronDown, SlidersHorizontal, Soup, Utensils } from 'lucide-react';
 import { activeFilters } from '../../core/filters.ts';
 import type { PlannerAction, PlannerView } from '../../core/planner.ts';
-import type { Dish, Preferences, PublishedWeek, WeekKey } from '../../core/types.ts';
+import type { Preferences, PublishedWeek, WeekKey } from '../../core/types.ts';
 import { weekOptionLabel } from '../../core/weeks.ts';
 import { DayChoices } from '../components/DayChoices.tsx';
+import { MenuFile } from '../components/MenuFile.tsx';
 import { sinceLabel } from '../format.ts';
-import type { Loadable } from '../useLoad.ts';
 import { useMediaQuery } from '../useMediaQuery.ts';
 
 /** Step 1: choose the delivery week and its days. The step bar's Tovább button submits this form. */
 export function WeekScreen({
   view,
   weeks,
-  weekError,
-  menuUpdatedAt,
+  openedAt,
   demo,
-  catalog,
+  onOpenFile,
   dispatch,
-  onRetryWeeks,
-  onRetryCatalog,
   preferences,
   onOpenSettings,
 }: {
   view: PlannerView;
   weeks: PublishedWeek[];
-  weekError: string;
-  /** When the menu data was last refreshed, or null while it loads and in the demo. */
-  menuUpdatedAt: string | null;
+  /** When the week's spreadsheet was opened, or null for an invented week. */
+  openedAt: string | null;
   /** The menu is invented, so the notice does not attribute it to Teletál. */
   demo: boolean;
-  catalog: Loadable<Dish[]>;
+  onOpenFile(file: File): Promise<void>;
   dispatch(action: PlannerAction): void;
-  onRetryWeeks(): void;
-  onRetryCatalog(): void;
   preferences: Preferences;
   onOpenSettings(): void;
 }) {
@@ -77,7 +71,7 @@ export function WeekScreen({
           className="settings-card week-card"
           onSubmit={event => {
             event.preventDefault();
-            if (eligible.length && catalog.phase === 'ready') dispatch({ type: 'navigate', step: 'meals' });
+            if (eligible.length) dispatch({ type: 'navigate', step: 'meals' });
           }}
         >
           <div className="settings-heading">
@@ -86,11 +80,12 @@ export function WeekScreen({
             </span>
             <h2>Hét kiválasztása</h2>
           </div>
+          <MenuFile onOpen={onOpenFile} />
           <label htmlFor="week">Kiszállítás hete</label>
           <div className="select-wrap">
             <CalendarDays size={18} aria-hidden="true" />
             <select id="week" value={week} disabled={!weeks.length} onChange={event => selectWeek(event.target.value)}>
-              {!week && <option value="">{weekError ? 'A hetek nem érhetők el' : 'Hetek betöltése…'}</option>}
+              {!week && <option value="">Nincs megnyitott étlap</option>}
               {weeks.map(({ key }) => (
                 <option key={key} value={key}>
                   {weekOptionLabel(key, wide ? 'long' : 'short')}
@@ -99,7 +94,7 @@ export function WeekScreen({
             </select>
             <ChevronDown size={18} aria-hidden="true" />
           </div>
-          {menuUpdatedAt && <p className="menu-updated">Étlap frissítve: {sinceLabel(menuUpdatedAt)}</p>}
+          {openedAt && <p className="menu-updated">Étlap megnyitva: {sinceLabel(openedAt)}</p>}
           {week && (
             <DayChoices
               label="Rendelési napok"
@@ -109,24 +104,8 @@ export function WeekScreen({
             />
           )}
           <FilterSummary preferences={preferences} onOpenSettings={onOpenSettings} />
-          {weekError && (
-            <div className="form-error" role="alert">
-              {weekError}
-              <button type="button" className="text-button" onClick={onRetryWeeks}>
-                Újra
-              </button>
-            </div>
-          )}
-          {week && catalog.phase === 'loading' && <p role="status">Rendelhető napok ellenőrzése…</p>}
-          {catalog.phase === 'error' && (
-            <div className="form-error" role="alert">
-              {catalog.message}
-              <button type="button" className="text-button" onClick={onRetryCatalog}>
-                Újra
-              </button>
-            </div>
-          )}
-          {week && catalog.phase === 'ready' && !eligible.length && (
+          {!week && <p role="status">Nyisd meg a következő hét étlapját.</p>}
+          {week && !eligible.length && (
             <p role="status">
               {availableDays.length ? 'Válassz legalább egy rendelhető napot.' : 'Erre a hétre már nem rendelhetsz.'}
             </p>
@@ -135,7 +114,7 @@ export function WeekScreen({
       </div>
       <p className="unofficial-notice">
         Nem hivatalos alkalmazás, nem áll kapcsolatban a <span>Teletál Ételfutár Kft.-vel</span>.
-        {!demo && ' Az étlap és az ételek képei a Teletál tulajdonai.'}
+        {!demo && ' Az étlap a Teletál tulajdona.'}
       </p>
     </main>
   );
@@ -153,7 +132,7 @@ function FilterSummary({ preferences, onOpenSettings }: { preferences: Preferenc
             <b>Szűrők:</b> {filters.join('; ')}.
           </>
         ) : (
-          'Diéta, kalória- és költségkeret, allergének és kerülendő összetevők szerint is szűrhetsz.'
+          'Heti költségkeretet adhatsz meg, és Teletál-kódokat zárhatsz ki.'
         )}
       </p>
       <button type="button" className="text-button" onClick={onOpenSettings}>

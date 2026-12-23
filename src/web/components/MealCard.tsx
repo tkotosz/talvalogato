@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Flame } from 'lucide-react';
 import { allergenList, optionAllergens } from '../../core/filters.ts';
-import { dishCodePattern, normalizeGroupTitle, splitDishName } from '../../core/planning.ts';
+import { dishCodePattern, menuCourseNames, splitDishName } from '../../core/planning.ts';
 import type { Allergen, Dish, MenuOption, WeekKey } from '../../core/types.ts';
 import { calories, money } from '../format.ts';
 
@@ -23,16 +23,17 @@ interface PhotoCourse {
   photo?: string | null;
 }
 
+/** What a dish shows photos of: a set menu each of its courses, a single dish itself. */
+export function photoCourses(dish: Dish): PhotoCourse[] {
+  if (dish.course) return [{ name: dish.name, kind: dish.course, photo: dish.photo }];
+  if (dish.components?.length) return dish.components;
+  // Until the details load, the name tells a soup from the other courses.
+  const names = dish.unnamed ? [dish.menuName] : menuCourseNames(dish);
+  return names.map(name => ({ name, kind: /leves(?!\p{L})/iu.test(name) ? 'soup' : 'main' }));
+}
+
 /** One photo per course: side by side for two courses, a gallery for more. */
-export function MealPhotos({
-  courses,
-  coverPhoto,
-  children,
-}: {
-  courses: PhotoCourse[];
-  coverPhoto?: string | null;
-  children?: ReactNode;
-}) {
+export function MealPhotos({ courses, children }: { courses: PhotoCourse[]; children?: ReactNode }) {
   const [active, setActive] = useState(0);
   const [failed, setFailed] = useState<string[]>([]);
   const count = courses.length;
@@ -46,7 +47,7 @@ export function MealPhotos({
     <div role={gallery ? 'group' : undefined} aria-label={gallery ? 'A fogások fotói' : undefined}>
       <div className={`meal-cover${count === 2 ? ' split-cover' : ''}`}>
         {visibleCourses.map((course, index) => {
-          const photo = course.photo ?? (count === 1 ? coverPhoto : null);
+          const { photo } = course;
           const showPhoto = photo && !failed.includes(photo);
           const placeholder = coursePlaceholders[course.kind ?? ''] ?? coursePlaceholders.third;
           return (
@@ -134,42 +135,30 @@ export function AllergenLine({ allergens, teletalUrl }: { allergens: Allergen[] 
  */
 export function MealCard({
   option,
-  target,
   priceTarget = null,
   teletalWeek = null,
 }: {
   option: MenuOption;
-  target: number | null;
   /** Forints a card may cost before its price shows as over what the weekly spending limit leaves, or null. */
   priceTarget?: number | null;
   teletalWeek?: WeekKey | null;
 }) {
-  const { title, components = [], dishes, kcal, price } = option;
-  const { code, menuName, category, section, course, note, diet, spicy } = dishes[0]!;
+  const { title, price } = option;
+  const dish = option.dishes[0]!;
+  const { code, menuName, category, course, components } = dish;
   // A single dish is named after itself; its Teletál group goes into a tag.
   const single = Boolean(course);
   // A single dish's title leaves out Teletál's parenthesized description, which gets its own line.
   const dishName = splitDishName(title);
   const name = single ? dishName.title : menuName;
-  const heading = name === code ? code : `${code} ${name}`;
-  const group = single ? (menuName !== title ? menuName : category) : category;
-  const showGroup = group && group !== name;
+  const showGroup = category !== name;
   const coverage = menuCoverage.get(code);
-  const listCourses = !single && components.length > 0;
-  const marks = [diet === 'vegan' ? 'Vegán' : diet === 'vegetarian' ? 'Vegetáriánus' : null, spicy ? 'Csípős' : null].filter(
-    mark => mark !== null,
-  );
   return (
     <article className="meal-card">
-      <MealPhotos courses={components.length ? components : dishes} coverPhoto={option.photo}>
-        {(showGroup || marks.length > 0) && (
+      <MealPhotos courses={photoCourses(dish)}>
+        {showGroup && (
           <div className="meal-tags">
-            {showGroup && <span className="meal-tag tag-group">{normalizeGroupTitle(group, section)}</span>}
-            {marks.map(mark => (
-              <span key={mark} className="meal-tag tag-mark">
-                {mark}
-              </span>
-            ))}
+            <span className="meal-tag tag-group">{category}</span>
           </div>
         )}
       </MealPhotos>
@@ -184,34 +173,22 @@ export function MealCard({
             {dishName.description}
           </p>
         )}
-        {note && (
-          <p className="meal-dish meal-note" lang="hu">
-            {note}
-          </p>
-        )}
-        {!single && !components.length && title !== heading && (
-          <p className="meal-dish" lang="hu">
-            {title}
-          </p>
-        )}
-        {listCourses && (
+        {dish.unnamed && <p className="meal-dish">A letöltött étlapban nincs benne, mi lesz ezen a napon.</p>}
+        {!single && !dish.unnamed && (
           <ul className="course-list" aria-label="A menü fogásai">
-            {components.map((part, index) => (
+            {menuCourseNames(dish).map((name, index) => (
               <li key={index}>
-                <span lang="hu">{part.name}</span>
-                <span>{calories(part.kcal)}</span>
+                <span lang="hu">{name}</span>
+                {components?.[index] && <span>{calories(components[index].kcal)}</span>}
               </li>
             ))}
           </ul>
         )}
-        <AllergenLine
-          allergens={optionAllergens(option)}
-          teletalUrl={teletalWeek ? teletalLineUrl(teletalWeek, dishes[0]!) : null}
-        />
+        <AllergenLine allergens={optionAllergens(option)} teletalUrl={teletalWeek ? teletalLineUrl(teletalWeek, dish) : null} />
         <div className="meal-meta">
-          <span className={`calorie-badge${target !== null && kcal !== null && kcal > target ? ' over-target' : ''}`}>
+          <span className="calorie-badge">
             <Flame size={17} />
-            {calories(kcal)}
+            {calories(dish.kcal)}
           </span>
           <span className={priceTarget !== null && price > priceTarget ? 'price-badge over-target' : 'price-badge'}>
             {money(price)}

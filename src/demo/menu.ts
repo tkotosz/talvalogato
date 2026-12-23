@@ -1,33 +1,18 @@
 import { inAllergenOrder } from '../core/allergens.ts';
 import { nextRandom } from '../core/generate.ts';
-import type {
-  Allergen,
-  Course,
-  CourseKind,
-  CustomCourse,
-  Day,
-  Diet,
-  Dish,
-  DishKind,
-  MenuWeek,
-  MenuWeeks,
-  WeekKey,
-} from '../core/types.ts';
+import type { Allergen, Course, CourseKind, CustomCourse, Day, Dish, MenuWeek, WeekKey } from '../core/types.ts';
 import { addDays, isoWeek, mondayOfWeek, todayInBudapest } from '../core/weeks.ts';
 
-// Invented menus for the demo: made-up dishes, prices, calories, ingredients and allergens in the shape of the real menu data,
-// without photos. The Menu data workflow writes them instead of reading Teletál. A week's menu depends only on its key, so the
-// files change only when the published weeks do.
+// Invented menus, for trying the app without a spreadsheet: made-up dishes, prices, calories, ingredients and allergens, without
+// photos. A week's menu depends only on its key, so it is the same on every visit.
 
-/** An invented dish, with the diet and spicy marks Teletál would give it. */
+/** An invented dish. */
 interface Entry {
   name: string;
   kcal: number;
   price: number;
   ingredients: string;
   allergens: Allergen[];
-  diet?: Diet;
-  spicy?: true;
 }
 
 const soups: Entry[] = [
@@ -37,7 +22,6 @@ const soups: Entry[] = [
     price: 890,
     ingredients: 'zöldborsó, sárgarépa, petrezselyem, galuska (búzaliszt, tojás), vaj',
     allergens: ['gluten', 'egg', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Paradicsomleves (betűtésztával)',
@@ -45,7 +29,6 @@ const soups: Entry[] = [
     price: 850,
     ingredients: 'paradicsom, zeller, cukor, betűtészta (durumbúzadara)',
     allergens: ['gluten', 'celery'],
-    diet: 'vegan',
   },
   {
     name: 'Csontleves (cérnametélttel, zöldségekkel)',
@@ -60,7 +43,6 @@ const soups: Entry[] = [
     price: 990,
     ingredients: 'sütőtök, vöröshagyma, kókusztej, gyömbér, tökmag',
     allergens: [],
-    diet: 'vegan',
   },
   {
     name: 'Bableves (füstölt csülökkel)',
@@ -75,7 +57,6 @@ const soups: Entry[] = [
     price: 990,
     ingredients: 'csiperkegomba, tejszín, vaj, búzaliszt, petrezselyem',
     allergens: ['gluten', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Karfiolleves (tejföllel)',
@@ -83,7 +64,6 @@ const soups: Entry[] = [
     price: 920,
     ingredients: 'karfiol, sárgarépa, zeller, tejföl, búzaliszt',
     allergens: ['gluten', 'milk', 'celery'],
-    diet: 'vegetarian',
   },
   {
     name: 'Lencseleves (virslivel)',
@@ -98,7 +78,6 @@ const soups: Entry[] = [
     price: 1050,
     ingredients: 'brokkoli, tejszín, kenyér (búzaliszt), trappista sajt',
     allergens: ['gluten', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Krumplileves (kolbásszal)',
@@ -113,7 +92,6 @@ const soups: Entry[] = [
     price: 1090,
     ingredients: 'meggy, tejszín, cukor, fahéj, szegfűszeg',
     allergens: ['milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Zöldséges raguleves (csirkehússal)',
@@ -180,7 +158,6 @@ const mains: Entry[] = [
     price: 2090,
     ingredients: 'rizs, cukkini, zöldborsó, vaj, trappista sajt, fehérbor',
     allergens: ['milk', 'sulfites'],
-    diet: 'vegetarian',
   },
   {
     name: 'Csirkés-brokkolis penne',
@@ -195,7 +172,6 @@ const mains: Entry[] = [
     price: 2390,
     ingredients: 'trappista sajt, búzaliszt, tojás, zsemlemorzsa, rizs, majonéz (tojás, mustár)',
     allergens: ['gluten', 'egg', 'milk', 'mustard'],
-    diet: 'vegetarian',
   },
   {
     name: 'Lecsó (kolbásszal, kenyérrel)',
@@ -224,7 +200,6 @@ const mains: Entry[] = [
     price: 1690,
     ingredients: 'tészta (búzaliszt, tojás), mák, porcukor, vaj',
     allergens: ['gluten', 'egg', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Tökfőzelék (fasírttal)',
@@ -257,7 +232,6 @@ const veganSoups: Entry[] = [
     price: 890,
     ingredients: 'sárgarépa, gyömbér, vöröshagyma, kókusztej, napraforgóolaj',
     allergens: [],
-    diet: 'vegan',
   },
   {
     name: 'Lencsés zöldségleves',
@@ -265,7 +239,6 @@ const veganSoups: Entry[] = [
     price: 950,
     ingredients: 'vöröslencse, sárgarépa, zeller, paradicsom, kömény',
     allergens: ['celery'],
-    diet: 'vegan',
   },
   {
     name: 'Céklakrémleves (tormával)',
@@ -273,7 +246,6 @@ const veganSoups: Entry[] = [
     price: 890,
     ingredients: 'cékla, burgonya, torma, almaecet, kókusztej',
     allergens: [],
-    diet: 'vegan',
   },
   {
     name: 'Zöldséges gombaleves',
@@ -281,7 +253,6 @@ const veganSoups: Entry[] = [
     price: 850,
     ingredients: 'csiperkegomba, sárgarépa, petrezselyemgyökér, zeller, kapor',
     allergens: ['celery'],
-    diet: 'vegan',
   },
 ];
 
@@ -292,7 +263,6 @@ const veganMains: Entry[] = [
     price: 2190,
     ingredients: 'csicseriborsó, kókusztej, paradicsom, spenót, curry, barna rizs',
     allergens: [],
-    diet: 'vegan',
   },
   {
     name: 'Lencsefasírt (paradicsomos bulgurral)',
@@ -300,7 +270,6 @@ const veganMains: Entry[] = [
     price: 2090,
     ingredients: 'vöröslencse, zabpehely, bulgur (búza), paradicsom, petrezselyem',
     allergens: ['gluten'],
-    diet: 'vegan',
   },
   {
     name: 'Babos chili (jázminrizzsel)',
@@ -308,8 +277,6 @@ const veganMains: Entry[] = [
     price: 2090,
     ingredients: 'vörösbab, kukorica, paprika, paradicsom, chili, jázminrizs',
     allergens: [],
-    diet: 'vegan',
-    spicy: true,
   },
   {
     name: 'Tofus zöldségragu (kölessel)',
@@ -317,7 +284,6 @@ const veganMains: Entry[] = [
     price: 2190,
     ingredients: 'tofu (szójabab), cukkini, sárgarépa, paprika, köles, szójaszósz (búza)',
     allergens: ['gluten', 'soy'],
-    diet: 'vegan',
   },
   {
     name: 'Sült zöldségek (humusszal, pitával)',
@@ -325,7 +291,6 @@ const veganMains: Entry[] = [
     price: 2290,
     ingredients: 'padlizsán, cukkini, paprika, csicseriborsó, tahini (szezámmag), pita (búzaliszt)',
     allergens: ['gluten', 'sesame'],
-    diet: 'vegan',
   },
   {
     name: 'Mogyorós pirított rizstészta',
@@ -333,8 +298,6 @@ const veganMains: Entry[] = [
     price: 2190,
     ingredients: 'rizstészta, földimogyoró, brokkoli, sárgarépa, szójaszósz (szójabab, búza), chili',
     allergens: ['gluten', 'peanut', 'soy'],
-    diet: 'vegan',
-    spicy: true,
   },
 ];
 
@@ -345,7 +308,6 @@ const desserts: Entry[] = [
     price: 790,
     ingredients: 'túró, búzaliszt, tojás, cukor, mazsola',
     allergens: ['gluten', 'egg', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Almás pite',
@@ -353,7 +315,6 @@ const desserts: Entry[] = [
     price: 790,
     ingredients: 'alma, búzaliszt, vaj, cukor, fahéj',
     allergens: ['gluten', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Csokoládés muffin',
@@ -361,7 +322,6 @@ const desserts: Entry[] = [
     price: 690,
     ingredients: 'búzaliszt, kakaó, cukor, tojás, vaj, tej',
     allergens: ['gluten', 'egg', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Gyümölcsjoghurt',
@@ -369,7 +329,6 @@ const desserts: Entry[] = [
     price: 590,
     ingredients: 'joghurt (tej), eper, cukor',
     allergens: ['milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Somlói galuska',
@@ -377,7 +336,6 @@ const desserts: Entry[] = [
     price: 990,
     ingredients: 'piskóta (búzaliszt, tojás), dió, csokoládé, tejszín, mazsola',
     allergens: ['gluten', 'egg', 'milk', 'nuts'],
-    diet: 'vegetarian',
   },
   {
     name: 'Palacsinta (barackízzel)',
@@ -385,7 +343,6 @@ const desserts: Entry[] = [
     price: 790,
     ingredients: 'búzaliszt, tej, tojás, sárgabarack-íz',
     allergens: ['gluten', 'egg', 'milk'],
-    diet: 'vegetarian',
   },
 ];
 
@@ -396,7 +353,6 @@ const breakfasts: Entry[] = [
     price: 990,
     ingredients: 'zabpehely, tej, áfonya, méz',
     allergens: ['gluten', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Sonkás-sajtos melegszendvics',
@@ -411,7 +367,6 @@ const breakfasts: Entry[] = [
     price: 1090,
     ingredients: 'tojás, vaj, kenyér (búzaliszt), snidling',
     allergens: ['gluten', 'egg', 'milk'],
-    diet: 'vegetarian',
   },
   {
     name: 'Túrókrémes kifli',
@@ -419,7 +374,6 @@ const breakfasts: Entry[] = [
     price: 890,
     ingredients: 'kifli (búzaliszt), túró, tejföl, kapor',
     allergens: ['gluten', 'milk'],
-    diet: 'vegetarian',
   },
 ];
 
@@ -430,7 +384,6 @@ const colds: Entry[] = [
     price: 1190,
     ingredients: 'burgonya, sárgarépa, zöldborsó, csemegeuborka, majonéz (tojás, mustár)',
     allergens: ['egg', 'mustard'],
-    diet: 'vegetarian',
   },
   {
     name: 'Tonhalas tésztasaláta',
@@ -445,7 +398,6 @@ const colds: Entry[] = [
     price: 1290,
     ingredients: 'paradicsom, uborka, lilahagyma, feta sajt, olívabogyó',
     allergens: ['milk'],
-    diet: 'vegetarian',
   },
 ];
 
@@ -456,7 +408,6 @@ const pickles: Entry[] = [
     price: 390,
     ingredients: 'uborka, ecet, cukor, kapor, mustármag, kén-dioxid',
     allergens: ['mustard', 'sulfites'],
-    diet: 'vegan',
   },
   {
     name: 'Káposztasaláta',
@@ -464,7 +415,6 @@ const pickles: Entry[] = [
     price: 390,
     ingredients: 'fejes káposzta, ecet, cukor, só, kén-dioxid',
     allergens: ['sulfites'],
-    diet: 'vegan',
   },
   {
     name: 'Ecetes paprika',
@@ -472,7 +422,6 @@ const pickles: Entry[] = [
     price: 390,
     ingredients: 'paprika, ecet, cukor, só, kén-dioxid',
     allergens: ['sulfites'],
-    diet: 'vegan',
   },
 ];
 
@@ -483,7 +432,6 @@ const breads: Entry[] = [
     price: 490,
     ingredients: 'teljes kiőrlésű búzaliszt, rozsliszt, élesztő, só',
     allergens: ['gluten'],
-    diet: 'vegan',
   },
   {
     name: 'Burgonyás cipó',
@@ -491,28 +439,27 @@ const breads: Entry[] = [
     price: 490,
     ingredients: 'búzaliszt, burgonyapehely, tej, élesztő',
     allergens: ['gluten', 'milk'],
-    diet: 'vegetarian',
   },
 ];
 
 const drinks: Entry[] = [
-  { name: 'Házi limonádé', kcal: 120, price: 690, ingredients: 'víz, citrom, cukor, menta', allergens: [], diet: 'vegan' },
-  { name: 'Szénsavmentes ásványvíz', kcal: 0, price: 290, ingredients: 'természetes ásványvíz', allergens: [], diet: 'vegan' },
-  { name: 'Narancslé', kcal: 140, price: 590, ingredients: 'narancslé', allergens: [], diet: 'vegan' },
+  { name: 'Házi limonádé', kcal: 120, price: 690, ingredients: 'víz, citrom, cukor, menta', allergens: [] },
+  { name: 'Szénsavmentes ásványvíz', kcal: 0, price: 290, ingredients: 'természetes ásványvíz', allergens: [] },
+  { name: 'Narancslé', kcal: 140, price: 590, ingredients: 'narancslé', allergens: [] },
 ];
 
 /** Single dishes for custom days: their course, the code that marks them on every day, and how many each day offers. */
-const singles: { course: CustomCourse; kind: DishKind; codePrefix: string; category: string; pool: Entry[]; count: number }[] = [
-  { course: 'breakfast', kind: 'main', codePrefix: 'R', category: 'Reggeli', pool: breakfasts, count: 2 },
-  { course: 'soup', kind: 'soup', codePrefix: 'L', category: 'Levesek', pool: soups, count: 4 },
-  { course: 'main', kind: 'main', codePrefix: 'F', category: 'Főételek', pool: mains, count: 6 },
-  { course: 'soup', kind: 'soup', codePrefix: 'VL', category: 'Vega & vegán', pool: veganSoups, count: 1 },
-  { course: 'main', kind: 'main', codePrefix: 'VF', category: 'Vega & vegán', pool: veganMains, count: 2 },
-  { course: 'cold', kind: 'main', codePrefix: 'H', category: 'Hidegkonyha', pool: colds, count: 2 },
-  { course: 'pickle', kind: 'main', codePrefix: 'S', category: 'Savanyúság', pool: pickles, count: 2 },
-  { course: 'bread', kind: 'main', codePrefix: 'C', category: 'Pékáru', pool: breads, count: 2 },
-  { course: 'dessert', kind: 'dessert', codePrefix: 'D', category: 'Desszertek', pool: desserts, count: 3 },
-  { course: 'drink', kind: 'main', codePrefix: 'I', category: 'Italok', pool: drinks, count: 2 },
+const singles: { course: CustomCourse; codePrefix: string; category: string; pool: Entry[]; count: number }[] = [
+  { course: 'breakfast', codePrefix: 'R', category: 'Reggeli', pool: breakfasts, count: 2 },
+  { course: 'soup', codePrefix: 'L', category: 'Levesek', pool: soups, count: 4 },
+  { course: 'main', codePrefix: 'F', category: 'Főételek', pool: mains, count: 6 },
+  { course: 'soup', codePrefix: 'VL', category: 'Vega & vegán', pool: veganSoups, count: 1 },
+  { course: 'main', codePrefix: 'VF', category: 'Vega & vegán', pool: veganMains, count: 2 },
+  { course: 'cold', codePrefix: 'H', category: 'Hidegkonyha', pool: colds, count: 2 },
+  { course: 'pickle', codePrefix: 'S', category: 'Savanyúság', pool: pickles, count: 2 },
+  { course: 'bread', codePrefix: 'C', category: 'Pékáru', pool: breads, count: 2 },
+  { course: 'dessert', codePrefix: 'D', category: 'Desszertek', pool: desserts, count: 3 },
+  { course: 'drink', codePrefix: 'I', category: 'Italok', pool: drinks, count: 2 },
 ];
 
 const courseKinds: Record<CustomCourse, CourseKind> = {
@@ -535,22 +482,16 @@ const fullDayCodes = [
 ];
 const weekdays: Day[] = [1, 2, 3, 4, 5];
 const weekendDays: Day[] = [6, 7];
-/** The current week and the three after it, as Teletál publishes them. */
-const publishedWeekCount = 4;
+/** The current week and the three after it, as Teletál has them online. */
+const weekCount = 4;
 
-/** The weeks the demo publishes on `now`. */
-export function demoWeekKeys(now: Date): WeekKey[] {
+/** The invented menus on `now`. */
+export function demoMenus(now: Date): MenuWeek[] {
   const today = todayInBudapest(now);
-  return Array.from({ length: publishedWeekCount }, (_, index) => isoWeek(addDays(today, index * 7)));
-}
-
-/** The demo's published weeks and their menus. */
-export function demoMenu(now: Date): { weeks: MenuWeeks; menus: MenuWeek[] } {
-  const keys = demoWeekKeys(now);
-  return {
-    weeks: { updatedAt: now.toISOString(), demo: true, weeks: keys.map(key => ({ key })) },
-    menus: keys.map(key => ({ week: key, dishes: demoDishes(key) })),
-  };
+  return Array.from({ length: weekCount }, (_, index) => {
+    const week = isoWeek(addDays(today, index * 7));
+    return { week, dishes: demoDishes(week) };
+  });
 }
 
 /** One week's invented dishes. */
@@ -569,7 +510,7 @@ export function demoDishes(week: WeekKey): Dish[] {
   }
   // Weekend meals arrive with Friday's delivery; only the whole-day sets have their own weekend lines.
   for (const day of weekendDays) {
-    for (const { code, menuName } of fullDayCodes) dishes.push({ ...fullDayMenu(random, day, code, menuName), weekend: true });
+    for (const { code, menuName } of fullDayCodes) dishes.push(fullDayMenu(random, day, code, menuName));
   }
   return dishes;
 }
@@ -577,13 +518,13 @@ export function demoDishes(week: WeekKey): Dish[] {
 function singleDish(day: Day, single: (typeof singles)[number], code: string, entry: Entry): Dish {
   const { name, kcal, price } = entry;
   return {
-    ...line(day, code, name, price, [entry]),
-    kind: single.kind,
-    section: single.category,
-    groupId: single.category,
+    id: `${day}:${code}`,
+    day,
+    code,
+    name,
+    price,
     category: single.category,
     menuName: single.category,
-    pickerEligible: single.course !== 'drink',
     course: single.course,
     kcal,
     components: [course(entry, courseKinds[single.course])],
@@ -602,13 +543,13 @@ function setMenu(day: Day, code: string, menuName: string, courses: Entry[], kin
   // A set costs less than its dishes bought one by one.
   const price = Math.round((courses.reduce((sum, entry) => sum + entry.price, 0) * 0.85) / 100) * 100 - 10;
   return {
-    ...line(day, code, name, price, courses),
-    kind: 'menu',
-    section: 'Menük',
-    groupId: 'Menük',
+    id: `${day}:${code}`,
+    day,
+    code,
+    name,
+    price,
     category: 'Menük',
     menuName,
-    pickerEligible: true,
     course: null,
     kcal: courses.reduce((sum, entry) => sum + entry.kcal, 0),
     components: courses.map((entry, index) => course(entry, kinds[index])),
@@ -617,30 +558,6 @@ function setMenu(day: Day, code: string, menuName: string, courses: Entry[], kin
 
 function course({ name, kcal, ingredients, allergens }: Entry, kind: CourseKind | undefined): Course {
   return { name, kcal, kind, photo: null, allergens: inAllergenOrder(allergens), ingredients };
-}
-
-/** The fields every line shares. A line's diet is the least strict diet of its courses, and it is spicy if one of them is. */
-function line(day: Day, code: string, name: string, price: number, courses: Entry[]) {
-  const diet: Diet | null = courses.every(entry => entry.diet === 'vegan')
-    ? 'vegan'
-    : courses.every(entry => entry.diet)
-      ? 'vegetarian'
-      : null;
-  const spicy = courses.some(entry => entry.spicy);
-  return {
-    id: `${day}:1:${code}`,
-    day,
-    type: 1,
-    code,
-    name,
-    price,
-    cuisine: null,
-    weekend: false,
-    note: null,
-    photo: null,
-    diet,
-    spicy,
-  };
 }
 
 /** A random sequence that always starts the same for the same week. */
