@@ -1,6 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Info, SlidersHorizontal, Smartphone, Utensils } from 'lucide-react';
-import { initialPlanner, plannerView, reducePlanner, type PlannerAction, type PlannerContext } from '../core/planner.ts';
+import { useEffect, useMemo, useState } from 'react';
+import { SlidersHorizontal, Smartphone, Utensils } from 'lucide-react';
+import {
+  dishesWithoutDetails,
+  initialPlanner,
+  plannerView,
+  reducePlanner,
+  withPlannedDetails,
+  type PlannerAction,
+  type PlannerContext,
+} from '../core/planner.ts';
+import { withDetails } from '../core/planning.ts';
 import type { WeekKey } from '../core/types.ts';
 import { upcomingWeeks } from '../core/weeks.ts';
 import { CartDialogContent } from './components/CartDialog.tsx';
@@ -13,27 +22,25 @@ import { MealsScreen } from './screens/MealsScreen.tsx';
 import { OverviewScreen } from './screens/OverviewScreen.tsx';
 import { WeekScreen } from './screens/WeekScreen.tsx';
 import { loadSaved, save, type OpenedMenu } from './storage.ts';
+import { DetailsContext, useDetails, useWantedPlan } from './useDetails.ts';
 
 type Dialog = 'preferences' | 'resetPlan' | 'install' | 'cart';
 
-/** The planning flow over one set of menus: the opened ones, or the invented ones. */
+/** The planning flow over the opened menus. */
 export function Planner({
-  demo,
   menus,
   startWeek,
   onOpenFile,
   onNotice,
 }: {
-  /** The menus are invented, so nothing may reach the Teletál cart. */
-  demo: boolean;
   menus: Record<WeekKey, OpenedMenu>;
   /** The week to start on, or empty for the recommended one. */
   startWeek: WeekKey;
   onOpenFile(file: File): Promise<void>;
   onNotice(message: string): void;
 }) {
-  const [planner, setPlanner] = useState(() => {
-    const saved = loadSaved(demo);
+  const [state, setPlanner] = useState(() => {
+    const saved = loadSaved();
     return { ...initialPlanner(saved.plans, saved.preferences), selectedWeek: startWeek };
   });
   const [calendarNow, setCalendarNow] = useState(() => new Date());
@@ -42,13 +49,25 @@ export function Planner({
   const weekKeys = Object.keys(menus).map(key => ({ key }));
   const weeks = upcomingWeeks(weekKeys, calendarNow);
   // The catalog depends on the active week, which does not depend on the catalog.
-  const { week } = plannerView(planner, { weeks, catalog: null, now: calendarNow });
-  const catalog = menus[week]?.dishes ?? null;
+  const { week } = plannerView(state, { weeks, catalog: null, now: calendarNow });
+  const details = useDetails(week, TALVALOGATO_DETAILS);
+  const { detailsOf } = details;
+  const planner = useMemo(() => withPlannedDetails(state, detailsOf), [state, detailsOf]);
+  const dishes = menus[week]?.dishes;
+  const catalog = useMemo(
+    () =>
+      dishes?.map(dish => {
+        const loaded = detailsOf(week, dish.id);
+        return loaded ? withDetails(dish, loaded) : dish;
+      }) ?? null,
+    [dishes, week, detailsOf],
+  );
   const view = plannerView(planner, { weeks, catalog, now: calendarNow });
   const { step, preferences } = planner;
   const { day, eligible, availableDays, order } = view;
   const showPicker = step === 'meals' && day !== undefined && catalog !== null;
   const closeDialog = () => setDialog(null);
+  useWantedPlan(details, dishesWithoutDetails(view.plan));
 
   function dispatch(action: PlannerAction) {
     const now = new Date();
@@ -68,8 +87,8 @@ export function Planner({
   }, []);
 
   useEffect(() => {
-    if (!save(demo, planner.plans, planner.preferences)) onNotice('A böngésző nem tudta menteni a változtatásokat.');
-  }, [demo, planner.plans, planner.preferences, onNotice]);
+    if (!save(planner.plans, planner.preferences)) onNotice('A böngésző nem tudta menteni a változtatásokat.');
+  }, [planner.plans, planner.preferences, onNotice]);
 
   const pickerDay = step === 'meals' ? day : null;
   useEffect(() => {
@@ -108,7 +127,7 @@ export function Planner({
     dispatch({ type: 'openStage', day: day!, stage: 'overview' });
   }
 
-  return (
+  const screens = (
     <>
       <header className="app-header">
         <div className="header-inner">
@@ -130,22 +149,12 @@ export function Planner({
           </div>
         </div>
       </header>
-      {demo && (
-        <p className="demo-banner" role="note">
-          <Info size={18} aria-hidden="true" />
-          <span>
-            <b>Bemutató étlap.</b> Az ételek kitaláltak, ezért a kosárba küldés ki van kapcsolva. A saját hetedhez nyisd meg a
-            Teletál étlapját a Hét lépésben.
-          </span>
-        </p>
-      )}
       <StepProgress step={step} onNavigate={target => dispatch({ type: 'navigate', step: target })} />
       {step === 'week' ? (
         <WeekScreen
           view={view}
           weeks={weeks}
           openedAt={menus[week]?.openedAt ?? null}
-          demo={demo}
           onOpenFile={onOpenFile}
           dispatch={dispatch}
           preferences={preferences}
@@ -168,8 +177,7 @@ export function Planner({
           preferences={preferences}
           done={view.dayDone}
           custom={view.custom}
-          // The demo's dishes are invented, so they do not link to Teletál.
-          teletalWeek={demo ? null : week}
+          teletalWeek={week}
           dispatch={dispatch}
           onOpenSettings={() => setDialog('preferences')}
         />
@@ -177,9 +185,11 @@ export function Planner({
         <main className={step === 'overview' ? 'review' : 'picker'}>
           <div className="placeholder-card" role="status">
             <h2>
-              {availableDays.length > 0 && !eligible.length
-                ? 'Válassz rendelési napokat a Hét lépésben.'
-                : 'Erre a hétre már nem rendelhetsz.'}
+              {!week
+                ? 'Előbb nyisd meg a hét étlapját a Hét lépésben.'
+                : availableDays.length > 0 && !eligible.length
+                  ? 'Válassz rendelési napokat a Hét lépésben.'
+                  : 'Erre a hétre már nem rendelhetsz.'}
             </h2>
           </div>
         </main>
@@ -190,7 +200,6 @@ export function Planner({
         }
         step={step}
         dayAction={dayAction}
-        nextHidden={demo && step === 'overview'}
         backLabel={step === 'meals' ? mealsBack.label : undefined}
         onBack={() => (step === 'meals' ? mealsBack.go() : dispatch({ type: 'navigate', step: 'meals' }))}
         onNext={() =>
@@ -243,11 +252,12 @@ export function Planner({
           </p>
         </Modal>
       )}
-      {dialog === 'cart' && !demo && (
+      {dialog === 'cart' && (
         <Modal name="Ételek küldése a Teletál-kosárba" onClose={closeDialog}>
           {catalog && <CartDialogContent plan={view.plan} catalog={catalog} preferences={preferences} />}
         </Modal>
       )}
     </>
   );
+  return details.context ? <DetailsContext value={details.context}>{screens}</DetailsContext> : screens;
 }

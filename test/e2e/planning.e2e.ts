@@ -1,12 +1,16 @@
-// Walks through the planner in Chrome at phone width: on spreadsheets with invented dishes, and on the demo menu the app
-// starts with. Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to use a browser other than the installed Chrome.
+// Walks through the planner in Chrome at phone width: on spreadsheets with invented dishes. A site on this
+// computer answers for Teletál; nothing here contacts the real one. Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to
+// use a browser other than the installed Chrome.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { addDays, isoWeek, todayInBudapest } from '../../src/core/weeks.ts';
 import { inventedSpreadsheet, workbook } from '../invented-menu.ts';
+import { startInventedTeletal, type InventedTeletal } from '../invented-teletal.ts';
 
 // Another port lets two runs, each on some of the tests, go at the same time.
 const port = Number(process.env.TALVALOGATO_TEST_PORT ?? 4198);
@@ -14,21 +18,30 @@ const base = `http://127.0.0.1:${port}/`;
 const screenshots = new URL('./screenshots/', import.meta.url).pathname;
 let server: ChildProcess;
 let browser: Browser;
+let teletal: InventedTeletal;
+let detailsFolder: string;
 
 /** The week `offset` weeks from now. */
 const weekFromNow = (offset: number) => isoWeek(addDays(todayInBudapest(), offset * 7));
 
 before(async () => {
+  teletal = await startInventedTeletal();
+  detailsFolder = await mkdtemp(join(tmpdir(), 'talvalogato-e2e-'));
   server = await startServer(port);
   await mkdir(screenshots, { recursive: true });
   const executablePath = process.env.TALVALOGATO_CHROME;
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
 });
 
-/** Starts the dev server and waits until it answers. */
+/** Starts the app's server and waits until it answers. */
 async function startServer(serverPort: number): Promise<ChildProcess> {
-  const started = spawn(process.execPath, ['scripts/dev.mjs'], {
-    env: { ...process.env, TALVALOGATO_PORT: String(serverPort) },
+  const started = spawn(process.execPath, ['scripts/serve.mjs'], {
+    env: {
+      ...process.env,
+      TALVALOGATO_PORT: String(serverPort),
+      TALVALOGATO_TELETAL: teletal.url,
+      TALVALOGATO_DETAILS_DIR: detailsFolder,
+    },
     stdio: 'ignore',
   });
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -42,10 +55,12 @@ async function startServer(serverPort: number): Promise<ChildProcess> {
 after(async () => {
   await browser?.close();
   server?.kill();
+  teletal?.close();
+  if (detailsFolder) await rm(detailsFolder, { recursive: true, force: true });
 });
 
-/** Opens the app in a browser of its own, with the next two weeks' spreadsheets opened unless `demo` is set. */
-async function openPlanner({ demo = false, userAgent = undefined as string | undefined } = {}): Promise<{
+/** Opens the app in a browser of its own, with the next two weeks' spreadsheets opened unless `empty` is set. */
+async function openPlanner({ empty = false, userAgent = undefined as string | undefined } = {}): Promise<{
   page: Page;
   errors: string[];
 }> {
@@ -55,6 +70,7 @@ async function openPlanner({ demo = false, userAgent = undefined as string | und
     timezoneId: 'Europe/Budapest',
     ...(userAgent ? { userAgent, hasTouch: true } : {}),
   });
+  await context.route('https://www.teletal.hu/**', route => route.fulfill({ path: 'public/meal-placeholder-main.webp' }));
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -62,9 +78,9 @@ async function openPlanner({ demo = false, userAgent = undefined as string | und
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto(base);
-  await waitForWeek(page);
+  await page.locator('.menu-file').waitFor();
   // The week opened last is the one shown.
-  if (!demo) for (const offset of [2, 1]) await openSpreadsheet(page, weekFromNow(offset));
+  if (!empty) for (const offset of [2, 1]) await openSpreadsheet(page, weekFromNow(offset));
   return { page, errors };
 }
 
@@ -310,7 +326,7 @@ test('a weekly spending limit shows what is left, hides what does not fit, and s
   const text = async (selector: string) => (await page.locator(selector).innerText()).replace(/\s/g, '');
   await page.getByRole('button', { name: 'Beállítások' }).click();
   await page.getByLabel('Heti költségkeret').check();
-  // Every demo soup costs at least 850 Ft and every main at least 1,690 Ft, so no main fits next to a soup.
+  // Every invented soup costs at least 850 Ft and every main at least 1,690 Ft, so no main fits next to a soup.
   await page.locator('#weekly-budget').fill('2500');
   await page.getByRole('button', { name: 'Mentés' }).click();
   await page.locator('dialog[open]').waitFor({ state: 'detached' });
@@ -390,7 +406,9 @@ test('a card links to its line on Teletál, and ordering reminds to check allerg
   await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
   await waitForDeck(page);
   const card = page.locator('.meal-card').first();
-  assert.match(await card.locator('.meal-allergens').innerText(), /^Allergének a Teletál szerint: nincs adat/);
+  await card.locator('.meal-ingredients').waitFor();
+  assert.match(await card.locator('.meal-allergens').innerText(), /^Allergének a Teletál szerint: (?!nincs adat|betöltés)/);
+  await card.locator('.meal-ingredients summary').click();
   const teletal = card.getByRole('link', { name: /Ellenőrzés a Teletálon/ });
   assert.match((await teletal.getAttribute('href'))!, /^https:\/\/www\.teletal\.hu\/etlap\/\d+#V?F\d_\d$/);
   await page.screenshot({ path: `${screenshots}card.png`, fullPage: true });
@@ -408,37 +426,96 @@ test('a card links to its line on Teletál, and ordering reminds to check allerg
   assert.deepEqual(errors, []);
 });
 
-test('without a spreadsheet the app runs on invented dishes, adds up the day and leaves out the cart', async () => {
-  const { page, errors } = await openPlanner({ demo: true });
-  assert.match(await page.locator('.demo-banner').innerText(), /Bemutató étlap/);
-  assert.equal(await page.locator('.menu-updated').count(), 0);
-  assert.doesNotMatch(await page.locator('.unofficial-notice').innerText(), /Teletál tulajdona/);
-  await page.screenshot({ path: `${screenshots}demo-week.png`, fullPage: true });
-
+test('details load for the card on screen and the next three, and a failed dish can be picked or asked for again', async () => {
+  const { page, errors } = await openPlanner();
+  const week = weekFromNow(3);
+  await openSpreadsheet(page, week);
   await page.getByRole('button', { name: 'Válogatás indítása' }).click();
-  await addRows(page, 'Leves', 'Főétel');
-  assert.equal(await page.locator('.day-calories').count(), 0, 'nothing to add up yet');
-  await pickFromOverview(page, 'Leves');
-  const total = async () => Number(/Ma ([\d,]+)/.exec(await page.locator('.day-calories').innerText())![1]!.replace(',', '.'));
-  const soup = await total();
-  await pickFromOverview(page, 'Főétel');
-  assert.ok((await total()) > soup);
-  await page.screenshot({ path: `${screenshots}demo-tray.png`, fullPage: true });
-  await page.locator('.step-progress').getByRole('button', { name: 'Áttekintés' }).click();
-  await page.locator('.review').waitFor();
-  assert.equal(await page.getByRole('button', { name: 'Kosárhoz adás' }).count(), 0);
-  await page.screenshot({ path: `${screenshots}demo-overview.png`, fullPage: true });
+  await addRows(page, 'Főétel');
+  const before = teletal.requests.length;
+  const requests = () => teletal.requests.slice(before);
+  const until = async (count: number) => {
+    for (let attempt = 0; attempt < 50 && requests().length < count; attempt++) await page.waitForTimeout(50);
+    // Long enough for one more request to show up.
+    await page.waitForTimeout(250);
+    assert.equal(requests().length, count, requests().join(' '));
+  };
 
-  // The plan of the invented week does not reach the real one, even though it is the same week.
+  const answers = Promise.withResolvers<void>();
+  teletal.hold = answers.promise;
+  teletal.failing.add('F2');
+  await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
+  const card = page.locator('.meal-card').first();
+  await card.getByText('Részletek betöltése…').waitFor();
+  await page.screenshot({ path: `${screenshots}card-loading.png`, fullPage: true });
+  await until(1);
+  // Leaving the deck drops the cards that have not been requested yet.
+  await page.locator('.step-bar').getByRole('button', { name: 'Vissza' }).click();
+  teletal.hold = null;
+  answers.resolve();
+  await until(1);
+  await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
+  await until(4);
+  assert.deepEqual(
+    requests(),
+    ['F1', 'F2', 'F3', 'F4'].map(code => `${week}/1:${code}`),
+  );
+  assert.equal(teletal.mostAtOnce, 1);
+  assert.match(await card.locator('.calorie-badge').innerText(), /^[\d,\s]+kcal$/);
+  assert.equal(await card.locator('img:not(.course-placeholder)').count(), 1, 'the photo has replaced the drawing');
+
+  // The next card's dish failed; it can be picked without its details, and the day says that its calories are incomplete.
+  await page.getByRole('button', { name: 'Passz' }).click();
+  await card.getByText('A részletek nem töltődtek be.').waitFor();
+  await page.screenshot({ path: `${screenshots}card-failed.png`, fullPage: true });
+  await until(5);
+  await page.getByRole('button', { name: 'Kiválasztom' }).click();
+  await addRows(page, 'Leves');
+  await pickFromOverview(page, 'Leves');
+  await page.locator('.day-calories', { hasText: 'legalább' }).waitFor();
+  const dayCalories = async () =>
+    Number(/[\d,]+/.exec((await page.locator('.day-calories').innerText()).replace(/\s/g, ''))![0].replace(',', '.'));
+  const soupOnly = await dayCalories();
+  teletal.failing.clear();
+  await page.getByRole('button', { name: 'Újra', exact: true }).click();
+  await page.locator('.day-calories', { hasText: /^Ma \d+/ }).waitFor();
+  assert.ok((await dayCalories()) > soupOnly, 'the main course is added to the soup');
+  assert.equal(await page.locator('.details-status').count(), 0);
+
+  // The plan keeps the details of its dishes.
+  await page.reload();
+  await page.locator('#week').selectOption(week);
+  const total = teletal.requests.length;
+  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await page.locator('.day-calories', { hasText: /^Ma \d+/ }).waitFor();
+  assert.equal(teletal.requests.length, total);
+  // The browser reports the failed request itself.
+  assert.deepEqual(
+    errors.filter(error => !error.includes('502')),
+    [],
+  );
+});
+
+test('without a spreadsheet the app only asks for one, and an opened week shows up', async () => {
+  const { page, errors } = await openPlanner({ empty: true });
+  assert.equal(await page.locator('#week, .menu-updated, .filter-summary').count(), 0);
+  assert.ok(await page.getByRole('button', { name: 'Válogatás indítása' }).isDisabled());
+  await page.screenshot({ path: `${screenshots}no-week.png`, fullPage: true });
+  for (const step of ['Ételek', 'Áttekintés']) {
+    await page.locator('.step-progress').getByRole('button', { name: step }).click();
+    await page.locator('.placeholder-card', { hasText: 'Előbb nyisd meg a hét étlapját' }).waitFor();
+  }
+  assert.ok(await page.getByRole('button', { name: 'Kosárhoz adás' }).isDisabled());
+
   await page.locator('.step-progress').getByRole('button', { name: 'Hét' }).click();
   await openSpreadsheet(page, weekFromNow(1));
-  assert.equal(await page.locator('.demo-banner').count(), 0);
-  await page.getByRole('button', { name: 'Válogatás indítása' }).waitFor();
+  assert.equal(await page.locator('#week option').count(), 1);
+  assert.ok(await page.getByRole('button', { name: 'Válogatás indítása' }).isEnabled());
   assert.deepEqual(errors, []);
 });
 
 test('a spreadsheet can be dropped on the page, stays open after a reload, and a wrong file says what is wrong', async () => {
-  const { page, errors } = await openPlanner({ demo: true });
+  const { page, errors } = await openPlanner({ empty: true });
   const alert = page.locator('.menu-file [role=alert]');
   await chooseFile(page, 'x.xls', workbook({ Munka1: [['x']] }));
   await alert.filter({ hasText: 'Ez nem a Teletál heti étlapja' }).waitFor();
@@ -446,7 +523,7 @@ test('a spreadsheet can be dropped on the page, stays open after a reload, and a
   await chooseFile(page, name, data);
   await alert.filter({ hasText: 'Erre a hétre már nem rendelhetsz' }).waitFor();
   await page.screenshot({ path: `${screenshots}wrong-file.png`, fullPage: true });
-  assert.equal(await page.locator('.demo-banner').count(), 1, 'the invented menu stays');
+  assert.equal(await page.locator('#week').count(), 0, 'no week was opened');
 
   const dropped = inventedSpreadsheet(weekFromNow(1));
   const transfer = await page.evaluateHandle(
@@ -459,7 +536,6 @@ test('a spreadsheet can be dropped on the page, stays open after a reload, and a
   );
   await page.locator('.menu-file').dispatchEvent('drop', { dataTransfer: transfer });
   await page.locator('.menu-updated', { hasText: 'Étlap megnyitva: ma' }).waitFor();
-  assert.equal(await page.locator('.demo-banner').count(), 0);
   await page.reload();
   await page.locator('.menu-updated').waitFor();
   assert.equal(await page.locator('#week option').count(), 1);

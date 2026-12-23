@@ -1,28 +1,28 @@
 # Architecture
 
-Tálválogató is a React single-page app without a server. It has four parts in one package:
+Tálválogató is a React single-page app with a small server for the user's own computer. It has four parts in one package:
 - a platform-neutral core
 - a reader for the weekly spreadsheet Teletál offers for download
-- invented menus, for trying the app without a spreadsheet
 - the web app
+- a local server that adds the dishes' details from Teletál
 
-esbuild bundles it into static files, which Cloudflare Pages serves.
+esbuild bundles the web app into static files. `npm start` serves them on the user's computer together with the details. Cloudflare Pages serves the same app without a server and without details.
 
 ```
 Teletál's weekly spreadsheet (downloaded by the user)
       │ opened or dropped
       ▼
-browser
-┌───────────────────────────────────────────────┐
-│ src/menu-file ── a week's menu ──┐            │
-│ src/demo ── invented menus ──────┤            │
-│                                  ▼            │
-│ src/web:   App ── Planner ── screens          │
-│                      │                        │
-│                      ▼                        │
-│ src/core:  reducer, rules                     │
-│ localStorage: menus, plans, settings          │
-└───────────────────────────────────────────────┘
+browser                                          the user's computer
+┌───────────────────────────────────────┐        ┌──────────────────────────┐
+│ src/menu-file ── a week's menu ──┐    │        │ src/server               │
+│                                  │    │        │ one request at a time    │     teletal.hu
+│                                  ▼    │  /api  │        │                 │     ┌───────────┐
+│ src/web:  App ── Planner ── screens ──┼───────▶│ src/details ◀────────────┼─────│ dish page │
+│                     │                 │        │        │                 │     └───────────┘
+│                     ▼                 │        │        ▼                 │
+│ src/core: reducer, rules              │        │ local/details: kept pages│
+│ localStorage: menus, plans, settings  │        └──────────────────────────┘
+└───────────────────────────────────────┘
 ```
 
 ## Core
@@ -41,24 +41,32 @@ browser
 
 The sheet has names for weekdays only. Weekend lines have prices without a name and are marked `unnamed`.
 
-`src/demo/menu.ts` invents menus in the same shape, with calories, ingredients and allergens but no photos, for the current week and the three after it. A week's menu depends only on its key.
+## Details
 
-`src/details` reads the page Teletál shows for one dish, with cheerio. The app does not ask for these pages yet, so an opened week has no photos, calories or allergens.
+A dish's calories, photo, ingredients and allergens are on a page Teletál shows for one line of the menu; week, day and code are enough to ask for it. A browser may not read it from another site, so the local server does.
+
+- `src/details/dish-page.ts` reads the page with cheerio.
+- `src/server/details.ts` requests pages one at a time and keeps each on disk as Teletál sent it, so a better reader also applies to pages already there. A failed answer is not kept.
+- `src/server/api.ts` answers `/api/details?week=…&day=…&code=…` for the app's own page only.
+- `src/web/details-queue.ts` decides what to ask for next: first the cards on screen, then dishes on the plan. Each list replaces the one before, so leaving a deck drops what has not started.
 
 ## Web app
 
-`App.tsx` holds the menus. It shows the invented ones until the first spreadsheet is opened, and loads the reader only when it is needed. `Planner.tsx` owns the planner state for one set of menus and passes `dispatch` and the derived view to one screen per step; it starts over with each opened file, on that file's week.
+`App.tsx` holds the menus. It loads the spreadsheet reader only when a file is opened. `Planner.tsx` owns the planner state for the opened menus and passes `dispatch` and the derived view to one screen per step; it starts over with each opened file, on that file's week.
 
-Menus, plans, one per week, and settings are saved to `localStorage` after every change. The plans for the invented menus have a key of their own. Picks go to Teletál through a bookmark that runs on teletal.hu and updates its cart; with invented menus the cart is left out.
+Loaded details are joined to the week's dishes and to the planned ones when they are shown, so a dish can be picked before its details arrive. Saved plans keep them.
+
+Menus, plans, one per week, and settings are saved to `localStorage` after every change. Picks go to Teletál through a bookmark that runs on teletal.hu and updates its cart.
 
 ## Key decisions
 
 - **Folders instead of workspaces.** One app and one build; the folder boundary keeps the core platform-neutral without package wiring.
 - **The planning flow is a reducer in the core.** The flow's rules are unit tested without a browser, and screens stay thin.
 - **The user brings the menu.** Teletál's legal notice does not allow republishing its menu without written permission, and it has no public API. Its spreadsheet is one download per week, holds every orderable line with its price, and never leaves the user's browser.
-- **Filters use only what the spreadsheet has.** Prices and codes are known for every line. Calories and allergens are not, so there is no calorie limit, diet or allergen filter; the calories that are known are added up.
-- **Invented and real plans are stored apart.** The two can use the same codes, and an invented dish must never reach the cart as a real one.
+- **Details load as they are seen.** A week has over three hundred lines, and a person looks at a few dozen. Loading only those keeps the load on Teletál's site close to that of someone browsing it.
+- **The server runs on the user's own computer.** Keeping Teletál's pages for oneself is allowed, republishing them is not. That is why the published site has no details.
+- **Filters use only what the spreadsheet has.** Prices and codes are known for every line. Calories and allergens are known only for the dishes seen so far, so there is no calorie limit, diet or allergen filter; the calories that are known are added up.
 - **SheetJS for the old Excel format.** Teletál publishes `.xls`, a binary format few libraries read. SheetJS reads it in the browser; it is a chunk of its own, because it is larger than the rest of the app.
 - **Cart handoff through a bookmark.** Only a script running on teletal.hu can use the signed-in Teletál session.
-- **Data stays in the browser.** There are no accounts or server storage.
-- **TypeScript checked by `tsc`, run directly by Node.** esbuild strips types for the bundle, and Node runs the `.ts` tests without a build step.
+- **Data stays in the browser.** There are no accounts, and the local server keeps nothing but Teletál's pages.
+- **TypeScript checked by `tsc`, run directly by Node.** esbuild strips types for the bundle, and Node runs the `.ts` server and tests without a build step.

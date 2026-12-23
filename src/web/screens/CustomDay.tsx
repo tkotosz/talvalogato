@@ -11,14 +11,15 @@ import {
   trayCourseNames,
   trayCourses,
 } from '../../core/custom.ts';
-import { allergenList, dishAllergens } from '../../core/filters.ts';
 import type { PlannerAction } from '../../core/planner.ts';
 import { dayCandidates, maxQuantity, menuCourseNames, splitDishName } from '../../core/planning.ts';
 import type { CustomDraft, Day, Dish, Plan, Preferences, TrayCourse, WeekKey } from '../../core/types.ts';
+import { AllergenNames, DetailsStatus, DishCalories } from '../components/DishDetails.tsx';
 import { ActiveFilters } from '../components/FilterNotes.tsx';
 import { GeneratedDeck } from '../components/GeneratedDeck.tsx';
 import { SwipeDeck } from '../components/SwipeDeck.tsx';
-import { calories, caloriesTotal, money } from '../format.ts';
+import { caloriesTotal, money } from '../format.ts';
+import { useWantedCards } from '../useDetails.ts';
 
 /** Rows picked by swiping, where choosing is the point; the other rows are picked from a list. */
 const swipedCourses: TrayCourse[] = ['menu', 'soup', 'main'];
@@ -125,7 +126,11 @@ function Tray({
                           </>
                         )}
                       </span>
-                      {dish && <span className="tray-numbers">{`${calories(dish.kcal)} · ${money(dish.price)}`}</span>}
+                      {dish && (
+                        <span className="tray-numbers">
+                          <DishCalories dish={dish} /> · {money(dish.price)}
+                        </span>
+                      )}
                     </button>
                     {!dish && (
                       <button
@@ -177,6 +182,7 @@ function Tray({
           </ul>
         )}
       </div>
+      <DetailsStatus dishes={dishes} />
       {canGenerate(draft) && (
         <div className="tray-idea">
           <button type="button" className="button secondary" onClick={onGenerate}>
@@ -245,7 +251,7 @@ export function CustomDay({
   /** What the weekly spending limit leaves for the day, or null without a limit. */
   money: number | null;
   /** The week whose Teletál menu the cards link to, or null for no links. */
-  teletalWeek: WeekKey | null;
+  teletalWeek: WeekKey;
   dispatch(action: PlannerAction): void;
   onOpenSettings(): void;
 }) {
@@ -312,7 +318,7 @@ interface RowProps {
   preferences: Preferences;
   /** What the weekly spending limit leaves for the day, or null without a limit. */
   dayMoney: number | null;
-  teletalWeek: WeekKey | null;
+  teletalWeek: WeekKey;
   dispatch(action: PlannerAction): void;
   onOpenSettings(): void;
 }
@@ -420,16 +426,18 @@ function RowDeck({
 function ExtraList({ day, index, course, draft, catalog, preferences, dayMoney, dispatch, onOpenSettings }: RowProps) {
   const { options, money: left, overLimitCount } = courseDeck(dayCandidates(catalog, day), draft, index, preferences, dayMoney);
   const picked = draft.rows[index]?.dish;
+  const dishes = options.flatMap(option => option.dishes);
+  useWantedCards(dishes);
   const canShowMore = overLimitCount > 0 && !draft.overLimit.includes(course);
   return (
     <>
       <RowHeading course={course} money={left} />
+      <DetailsStatus dishes={dishes} />
       {options.length ? (
         <ul className="extra-list" aria-label={trayCourseNames[course]}>
           {options.map(option => {
             const dish = option.dishes[0]!;
             const { title, description } = splitDishName(dish.name);
-            const allergens = dishAllergens(dish);
             const chosen = picked?.id === dish.id;
             return (
               <li key={option.id}>
@@ -440,12 +448,13 @@ function ExtraList({ day, index, course, draft, catalog, preferences, dayMoney, 
                     </span>
                     {description && <span className="extra-detail">{description}</span>}
                     <span className="extra-detail">
-                      Allergének:{' '}
-                      {allergens === null ? 'nincs adat' : allergens.length ? allergenList(allergens) : 'nincs feltüntetve'}
+                      Allergének: <AllergenNames dishes={[dish]} />
                     </span>
                   </span>
                   <span className="extra-numbers">
-                    <span>{calories(dish.kcal)}</span>
+                    <span>
+                      <DishCalories dish={dish} />
+                    </span>
                     <span>{money(dish.price)}</span>
                   </span>
                   <span className="extra-action" aria-hidden="true">

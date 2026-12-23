@@ -1,10 +1,10 @@
 import { Flame, Sparkles } from 'lucide-react';
 import { calorieSum } from '../../core/calories.ts';
 import { groupedDishes } from '../../core/custom.ts';
-import { optionAllergens } from '../../core/filters.ts';
 import { menuCourseNames } from '../../core/planning.ts';
 import type { MenuOption } from '../../core/types.ts';
-import { calories, caloriesTotal, money } from '../format.ts';
+import { caloriesTotal, money } from '../format.ts';
+import { DetailsStatus, DishCalories, Ingredients } from './DishDetails.tsx';
 import { AllergenLine, MealPhotos, photoCourses } from './MealCard.tsx';
 
 /** How many portions a line orders, written before it when more than one, such as "2 × ". */
@@ -69,11 +69,15 @@ export function CustomMenuCard({
                   </span>
                 )}
               </span>
-              <span>{calories(Number.isFinite(dish.kcal) ? dish.kcal! * quantity : null)}</span>
+              <span>
+                <DishCalories dish={dish} quantity={quantity} />
+              </span>
             </li>
           ))}
         </ul>
-        <AllergenLine allergens={optionAllergens(option)} />
+        <DetailsStatus dishes={option.dishes} />
+        <Ingredients dishes={lines.map(line => line.dish)} />
+        <AllergenLine option={option} />
         <div className="meal-meta">
           <span className="calorie-badge">
             <Flame size={17} />

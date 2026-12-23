@@ -1,7 +1,7 @@
 import { CalendarDays, Check, ChevronDown, SlidersHorizontal, Soup, Utensils } from 'lucide-react';
 import { activeFilters } from '../../core/filters.ts';
 import type { PlannerAction, PlannerView } from '../../core/planner.ts';
-import type { Preferences, PublishedWeek, WeekKey } from '../../core/types.ts';
+import type { Preferences, PublishedWeek } from '../../core/types.ts';
 import { weekOptionLabel } from '../../core/weeks.ts';
 import { DayChoices } from '../components/DayChoices.tsx';
 import { MenuFile } from '../components/MenuFile.tsx';
@@ -13,7 +13,6 @@ export function WeekScreen({
   view,
   weeks,
   openedAt,
-  demo,
   onOpenFile,
   dispatch,
   preferences,
@@ -21,10 +20,8 @@ export function WeekScreen({
 }: {
   view: PlannerView;
   weeks: PublishedWeek[];
-  /** When the week's spreadsheet was opened, or null for an invented week. */
+  /** When the week's spreadsheet was opened, or null before the first one. */
   openedAt: string | null;
-  /** The menu is invented, so the notice does not attribute it to Teletál. */
-  demo: boolean;
   onOpenFile(file: File): Promise<void>;
   dispatch(action: PlannerAction): void;
   preferences: Preferences;
@@ -33,7 +30,10 @@ export function WeekScreen({
   const { week, availableDays, selectedDays, eligible } = view;
   // Measured: full month names fit the selector from about 420px; phones get short ones.
   const wide = useMediaQuery('(min-width: 480px)');
-  const selectWeek = (key: WeekKey) => dispatch({ type: 'chooseWeek', week: key });
+  const selectWeek = (value: string) => {
+    const chosen = weeks.find(({ key }) => key === value);
+    if (chosen) dispatch({ type: 'chooseWeek', week: chosen.key });
+  };
   return (
     <main className="setup">
       <div className="setup-grid">
@@ -78,43 +78,42 @@ export function WeekScreen({
             <span className="section-icon">
               <CalendarDays size={21} />
             </span>
-            <h2>Hét kiválasztása</h2>
+            <h2>{week ? 'Hét kiválasztása' : 'A hét étlapja'}</h2>
           </div>
           <MenuFile onOpen={onOpenFile} />
-          <label htmlFor="week">Kiszállítás hete</label>
-          <div className="select-wrap">
-            <CalendarDays size={18} aria-hidden="true" />
-            <select id="week" value={week} disabled={!weeks.length} onChange={event => selectWeek(event.target.value)}>
-              {!week && <option value="">Nincs megnyitott étlap</option>}
-              {weeks.map(({ key }) => (
-                <option key={key} value={key}>
-                  {weekOptionLabel(key, wide ? 'long' : 'short')}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={18} aria-hidden="true" />
-          </div>
-          {openedAt && <p className="menu-updated">Étlap megnyitva: {sinceLabel(openedAt)}</p>}
           {week && (
-            <DayChoices
-              label="Rendelési napok"
-              selected={selectedDays}
-              available={availableDays}
-              onChange={days => dispatch({ type: 'setWeekDays', days })}
-            />
-          )}
-          <FilterSummary preferences={preferences} onOpenSettings={onOpenSettings} />
-          {!week && <p role="status">Nyisd meg a következő hét étlapját.</p>}
-          {week && !eligible.length && (
-            <p role="status">
-              {availableDays.length ? 'Válassz legalább egy rendelhető napot.' : 'Erre a hétre már nem rendelhetsz.'}
-            </p>
+            <>
+              <label htmlFor="week">Kiszállítás hete</label>
+              <div className="select-wrap">
+                <CalendarDays size={18} aria-hidden="true" />
+                <select id="week" value={week} onChange={event => selectWeek(event.target.value)}>
+                  {weeks.map(({ key }) => (
+                    <option key={key} value={key}>
+                      {weekOptionLabel(key, wide ? 'long' : 'short')}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={18} aria-hidden="true" />
+              </div>
+              {openedAt && <p className="menu-updated">Étlap megnyitva: {sinceLabel(openedAt)}</p>}
+              <DayChoices
+                label="Rendelési napok"
+                selected={selectedDays}
+                available={availableDays}
+                onChange={days => dispatch({ type: 'setWeekDays', days })}
+              />
+              <FilterSummary preferences={preferences} onOpenSettings={onOpenSettings} />
+              {!eligible.length && (
+                <p role="status">
+                  {availableDays.length ? 'Válassz legalább egy rendelhető napot.' : 'Erre a hétre már nem rendelhetsz.'}
+                </p>
+              )}
+            </>
           )}
         </form>
       </div>
       <p className="unofficial-notice">
-        Nem hivatalos alkalmazás, nem áll kapcsolatban a <span>Teletál Ételfutár Kft.-vel</span>.
-        {!demo && ' Az étlap a Teletál tulajdona.'}
+        Nem hivatalos alkalmazás, nem áll kapcsolatban a <span>Teletál Ételfutár Kft.-vel</span>. Az étlap a Teletál tulajdona.
       </p>
     </main>
   );

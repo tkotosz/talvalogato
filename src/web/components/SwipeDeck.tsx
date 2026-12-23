@@ -3,8 +3,12 @@ import { Bookmark, Check, RotateCcw, Utensils, X } from 'lucide-react';
 import { dayQueue, type DeckAction } from '../../core/planning.ts';
 import type { Day, Dish, MenuOption, Plan, WeekKey } from '../../core/types.ts';
 import { number } from '../format.ts';
+import { useWantedCards } from '../useDetails.ts';
 import { MealCard } from './MealCard.tsx';
 import { SwipeCard, type SwipeCardHandle, type SwipeDirection } from './SwipeCard.tsx';
+
+/** How many cards after the one on top load their details ahead. */
+const cardsAhead = 3;
 
 type CardDecision = 'left' | 'up' | 'right';
 const actions: { direction: CardDecision; label: string; Icon: typeof X }[] = [
@@ -62,7 +66,7 @@ export function SwipeDeck({
   /** Forints a card may cost before it shows as over what the spending limit leaves, or null. */
   priceTarget: number | null;
   /** The week whose Teletál menu the cards link to, or null for no links. */
-  teletalWeek: WeekKey | null;
+  teletalWeek: WeekKey;
   /** The button that brings back passed cards. */
   again: string;
   /** Shown when no card can be offered at all, given the candidates. */
@@ -80,6 +84,7 @@ export function SwipeDeck({
   };
 
   useSwipeKeys(card, top !== undefined, keyDecisions);
+  useWantedCards(queue.slice(0, 1 + cardsAhead).flatMap(option => option.dishes));
 
   return (
     <>

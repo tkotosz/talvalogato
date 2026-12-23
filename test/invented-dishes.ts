@@ -1,10 +1,10 @@
-import { inAllergenOrder } from '../core/allergens.ts';
-import { nextRandom } from '../core/generate.ts';
-import type { Allergen, Course, CourseKind, CustomCourse, Day, Dish, MenuWeek, WeekKey } from '../core/types.ts';
-import { addDays, isoWeek, mondayOfWeek, todayInBudapest } from '../core/weeks.ts';
+import { inAllergenOrder } from '../src/core/allergens.ts';
+import { nextRandom } from '../src/core/generate.ts';
+import type { Allergen, Course, CourseKind, CustomCourse, Day, Dish, WeekKey } from '../src/core/types.ts';
+import { mondayOfWeek } from '../src/core/weeks.ts';
 
-// Invented menus, for trying the app without a spreadsheet: made-up dishes, prices, calories, ingredients and allergens, without
-// photos. A week's menu depends only on its key, so it is the same on every visit.
+// Invented menus for the tests: made-up dishes, prices, calories, ingredients and allergens, without photos. A week's menu
+// depends only on its key, so it is the same on every run.
 
 /** An invented dish. */
 interface Entry {
@@ -475,27 +475,16 @@ const courseKinds: Record<CustomCourse, CourseKind> = {
 
 /** Lunch sets: a soup and a main course. */
 const lunchCodes = ['A', 'B', 'C', 'D'];
-/** Whole-day sets. The app recognizes whole-day menus by these codes, so the demo uses the same ones. */
+/** Whole-day sets. The app recognizes whole-day menus by these codes, so these are the same ones. */
 const fullDayCodes = [
   { code: 'Z10', menuName: 'Egész napos menü' },
   { code: 'Z11', menuName: 'Könnyű egész napos menü' },
 ];
 const weekdays: Day[] = [1, 2, 3, 4, 5];
 const weekendDays: Day[] = [6, 7];
-/** The current week and the three after it, as Teletál has them online. */
-const weekCount = 4;
-
-/** The invented menus on `now`. */
-export function demoMenus(now: Date): MenuWeek[] {
-  const today = todayInBudapest(now);
-  return Array.from({ length: weekCount }, (_, index) => {
-    const week = isoWeek(addDays(today, index * 7));
-    return { week, dishes: demoDishes(week) };
-  });
-}
 
 /** One week's invented dishes. */
-export function demoDishes(week: WeekKey): Dish[] {
+export function inventedDishes(week: WeekKey): Dish[] {
   if (!mondayOfWeek(week)) throw new RangeError(`Invalid week ${week}`);
   const random = seededRandom(week);
   const dishes: Dish[] = [];

@@ -3,28 +3,19 @@ import test from 'node:test';
 import { inAllergenOrder } from '../src/core/allergens.ts';
 import { allCourses } from '../src/core/courses.ts';
 import { dayCandidates, dishCodePattern, menuDeck } from '../src/core/planning.ts';
-import { demoDishes, demoMenus } from '../src/demo/menu.ts';
+import { inventedDishes } from './invented-dishes.ts';
 
-const now = new Date('2026-11-21T10:00:00Z');
-
-test('the demo has the current week and the three after it', () => {
-  assert.deepEqual(
-    demoMenus(now).map(menu => menu.week),
-    ['2026-W47', '2026-W48', '2026-W49', '2026-W50'],
-  );
-});
-
-test('a week of demo dishes is the same on every run and differs between weeks', () => {
-  assert.deepEqual(demoDishes('2026-W48'), demoDishes('2026-W48'));
+test('a week of invented dishes is the same on every run and differs between weeks', () => {
+  assert.deepEqual(inventedDishes('2026-W48'), inventedDishes('2026-W48'));
   assert.notDeepEqual(
-    demoDishes('2026-W48').map(dish => dish.name),
-    demoDishes('2026-W49').map(dish => dish.name),
+    inventedDishes('2026-W48').map(dish => dish.name),
+    inventedDishes('2026-W49').map(dish => dish.name),
   );
-  assert.throws(() => demoDishes('2026-W60'), RangeError);
+  assert.throws(() => inventedDishes('2026-W60'), RangeError);
 });
 
 test('every day offers both menu decks and every custom-day component', () => {
-  const dishes = demoDishes('2026-W48');
+  const dishes = inventedDishes('2026-W48');
   for (const day of [1, 2, 3, 4, 5, 6, 7]) {
     const candidates = dayCandidates(dishes, day);
     assert.ok(
@@ -54,8 +45,8 @@ test('every day offers both menu decks and every custom-day component', () => {
   );
 });
 
-test('demo dishes are complete, invented lines without photos', () => {
-  const dishes = demoDishes('2026-W48');
+test('invented dishes are complete, without photos', () => {
+  const dishes = inventedDishes('2026-W48');
   assert.equal(new Set(dishes.map(dish => dish.id)).size, dishes.length);
   for (const dish of dishes) {
     assert.match(dish.code, dishCodePattern);
@@ -67,8 +58,8 @@ test('demo dishes are complete, invented lines without photos', () => {
   }
 });
 
-test('demo courses list their ingredients and allergens', () => {
-  for (const dish of demoDishes('2026-W48')) {
+test('invented courses list their ingredients and allergens', () => {
+  for (const dish of inventedDishes('2026-W48')) {
     for (const course of dish.components ?? []) {
       assert.ok(course.ingredients, `${dish.id} lists ingredients`);
       assert.ok(Array.isArray(course.allergens), `${dish.id} has known allergens`);
