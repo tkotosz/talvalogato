@@ -121,12 +121,30 @@ test('the bookmark accepts up to the line limit and asks for a new bookmark when
   await importOnTeletal();
   assert.match(page.alerts[0]!, /érvénytelen/);
 
-  const newer = Buffer.from(JSON.stringify({ v: 2, id: plan.id, year: '2026', week: '48', lines: [[3, 'PN', 1]] })).toString(
+  const newer = Buffer.from(JSON.stringify({ v: 3, id: plan.id, year: '2026', week: '48', lines: [[3, 'PN', 1]] })).toString(
     'base64url',
   );
   page = teletalPage(`https://www.teletal.hu/etlap/48${cartLinkFragment}${newer}`);
   await importOnTeletal();
   assert.match(page.alerts[0]!, /Mentsd el újra/);
+  assert.deepEqual(page.posted, []);
+});
+
+test('many portions of a dish reach the cart, and only their link needs the newer bookmark', async () => {
+  const version = (url: string) => JSON.parse(Buffer.from(url.split(cartLinkFragment)[1]!, 'base64url').toString()).v;
+  assert.equal(version(teletalWeekUrl(plan, lines([3, 'PN', 3]))), 1);
+  // Nine portions of Friday's dish on Friday, Saturday and Sunday.
+  const url = teletalWeekUrl(plan, lines([5, 'W1', 27]));
+  assert.equal(version(url), 2);
+
+  let page = teletalPage(url);
+  await importOnTeletal();
+  assert.deepEqual(page.alerts, []);
+  assert.deepEqual(page.cart, { '5:W1': 27 });
+
+  page = teletalPage(teletalWeekUrl(plan, lines([5, 'W1', 100])));
+  await importOnTeletal();
+  assert.match(page.alerts[0]!, /érvénytelen/);
   assert.deepEqual(page.posted, []);
 });
 

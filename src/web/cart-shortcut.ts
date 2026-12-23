@@ -8,7 +8,9 @@ interface CartProgress {
 }
 
 /** The cart link's data format. Raise it when the bookmark must change, and the bookmark's `supportedVersion` with it. */
-export const cartLinkVersion = 1;
+export const cartLinkVersion = 2;
+/** The most portions of a line that version 1 bookmarks accept. Links within it stay version 1, so those keep working. */
+const version1Portions = 3;
 export const cartLinkFragment = '#talvalogato=';
 /** The most distinct day and code pairs one cart link may carry. */
 export const maxCartLines = 60;
@@ -18,8 +20,10 @@ export async function importOnTeletal(): Promise<void> {
   const origin = 'https://www.teletal.hu';
   const storageKey = 'talvalogato.cart-import';
   const fragment = '#talvalogato=';
-  const supportedVersion = 1;
+  const supportedVersion = 2;
   const lineLimit = 60;
+  // Well above what a plan adds up to: Friday's portions of a dish and the weekend's are one line.
+  const portionLimit = 99;
   if (location.origin !== origin || !location.hash.startsWith(fragment)) {
     alert('Nyisd meg a heti étlapot a Tálválogatóból, és ott használd ezt a könyvjelzőt.');
     return;
@@ -43,7 +47,7 @@ export async function importOnTeletal(): Promise<void> {
       /^[A-Z0-9][A-Z0-9-]{0,15}$/.test(line[1]) &&
       Number.isInteger(line[2]) &&
       line[2] >= 1 &&
-      line[2] <= 3;
+      line[2] <= portionLimit;
     if (
       typeof id !== 'string' ||
       typeof year !== 'string' ||
@@ -145,7 +149,7 @@ export function teletalWeekUrl(plan: Pick<Plan, 'id' | 'week'>, lines: CartLine[
   const [year, weekNumber] = plan.week.split('-W');
   const week = String(Number(weekNumber));
   const payload = {
-    v: cartLinkVersion,
+    v: lines.some(({ quantity }) => quantity > version1Portions) ? cartLinkVersion : 1,
     id: plan.id,
     year,
     week,
