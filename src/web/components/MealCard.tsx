@@ -130,17 +130,17 @@ export function AllergenLine({ option, teletalUrl }: { option: MenuOption; telet
 
 /**
  * A Teletál menu with its courses, or a single dish for a custom-day course, with calories, allergens and price.
- * `teletalWeek` adds a link to the line on Teletál; the demo leaves it out, because its dishes are invented.
+ * `teletalWeek` is the week of the line on Teletál the card links to.
  */
 export function MealCard({
   option,
   priceTarget = null,
-  teletalWeek = null,
+  teletalWeek,
 }: {
   option: MenuOption;
   /** Forints a card may cost before its price shows as over what the weekly spending limit leaves, or null. */
   priceTarget?: number | null;
-  teletalWeek?: WeekKey | null;
+  teletalWeek: WeekKey;
 }) {
   const { title, price } = option;
   const dish = option.dishes[0]!;
@@ -185,7 +185,7 @@ export function MealCard({
         )}
         <DetailsStatus dishes={option.dishes} />
         <Ingredients dishes={option.dishes} />
-        <AllergenLine option={option} teletalUrl={teletalWeek ? teletalLineUrl(teletalWeek, dish) : null} />
+        <AllergenLine option={option} teletalUrl={teletalLineUrl(teletalWeek, dish)} />
         <div className="meal-meta">
           <span className="calorie-badge">
             <Flame size={17} />

@@ -1,5 +1,5 @@
 import { utils, write } from 'xlsx';
-import { demoDishes } from '../src/demo/menu.ts';
+import { inventedDishes } from './invented-dishes.ts';
 import type { CustomCourse, Dish, WeekKey } from '../src/core/types.ts';
 import type { Cell } from '../src/menu-file/menu.ts';
 
@@ -24,7 +24,7 @@ export function workbook(sheets: Record<string, Cell[][]>): ArrayBuffer {
 /** A spreadsheet in Teletál's layout with a week of invented dishes, and the name Teletál would give the file. */
 export function inventedSpreadsheet(week: WeekKey): { name: string; data: ArrayBuffer } {
   const [year, number] = week.split('-W').map(Number);
-  const menu = demoDishes(week);
+  const menu = inventedDishes(week);
   const byCode = [...new Set(menu.map(dish => dish.code))].map(code => ({
     code,
     dishes: menu.filter(dish => dish.code === code),

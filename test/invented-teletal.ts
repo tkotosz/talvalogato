@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { demoDishes } from '../src/demo/menu.ts';
+import { inventedDishes } from './invented-dishes.ts';
 import { allergenNames } from '../src/core/allergens.ts';
 import type { Course, Dish } from '../src/core/types.ts';
 
@@ -46,7 +46,7 @@ export async function startInventedTeletal(): Promise<InventedTeletal> {
     await site.hold;
     open--;
     if (pathname !== '/ajax/kodinfo' || site.failing.has(searchParams.get('kod')!)) return void response.writeHead(500).end();
-    const dish = demoDishes(week).find(item => item.id === id);
+    const dish = inventedDishes(week).find(item => item.id === id);
     response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(dish ? inventedDishPage(dish) : '<p>?</p>');
   });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));

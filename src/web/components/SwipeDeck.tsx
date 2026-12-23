@@ -66,7 +66,7 @@ export function SwipeDeck({
   /** Forints a card may cost before it shows as over what the spending limit leaves, or null. */
   priceTarget: number | null;
   /** The week whose Teletál menu the cards link to, or null for no links. */
-  teletalWeek: WeekKey | null;
+  teletalWeek: WeekKey;
   /** The button that brings back passed cards. */
   again: string;
   /** Shown when no card can be offered at all, given the candidates. */

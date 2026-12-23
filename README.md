@@ -4,7 +4,7 @@ Tálválogató is an installable planner for Teletál. Open the week's menu, the
 
 The settings dialog saves a weekly spending limit and menu-code exclusions across weeks. The limit hides what does not fit what is left, and shows the rest when asked; going over it is pointed out but still goes to the cart. Each Teletál menu, and each dish of your own menu, uses one order line; a row can order up to nine portions of its dish.
 
-Tálválogató is an unofficial app and is not affiliated with Teletál Ételfutár Kft. It comes without Teletál's menu: until you open a spreadsheet, it shows invented dishes and leaves out the cart.
+Tálválogató is an unofficial app and is not affiliated with Teletál Ételfutár Kft. It comes without Teletál's menu: you open the spreadsheet yourself.
 
 ## Run it on your computer
 
@@ -34,7 +34,7 @@ The published site has no server, so there these stay unknown.
 
 ## Allergens
 
-Tálválogató shows allergens only as Teletál lists them, and says so when it has none. Traces of an allergen are possible even when it is not listed: Teletál itself says that some of its dishes share a kitchen with the others, so cross-contamination cannot be excluded. Check every dish on Teletál before ordering. The invented dishes have invented allergens.
+Tálválogató shows allergens only as Teletál lists them, and says so when it has none. Traces of an allergen are possible even when it is not listed: Teletál itself says that some of its dishes share a kitchen with the others, so cross-contamination cannot be excluded. Check every dish on Teletál before ordering.
 
 ## Development
 
@@ -45,7 +45,7 @@ Tálválogató shows allergens only as Teletál lists them, and says so when it 
 | `npm run format` | Formats the code with Prettier |
 | `npm run lint` | Checks formatting, then runs ESLint |
 | `npm run typecheck` | TypeScript, for the app and the tests |
-| `npm test` | Unit tests for the planning rules, the spreadsheet reader, the details and the invented menu |
+| `npm test` | Unit tests for the planning rules, the spreadsheet reader and the details |
 | `npm run test:e2e` | Plans a week in Chrome on spreadsheets with invented dishes, without contacting Teletál; screenshots go to `test/e2e/screenshots/` |
 | `npm run build:pages` | Builds the published static site into `pages-dist/` |
 

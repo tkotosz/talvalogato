@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react';
-import { demoMenus } from '../demo/menu.ts';
 import type { WeekKey } from '../core/types.ts';
 import { upcomingWeeks, weekOptionLabel } from '../core/weeks.ts';
 import { MenuFileError } from '../menu-file/menu.ts';
 import { Planner } from './Planner.tsx';
-import { loadMenus, saveMenus, type OpenedMenu } from './storage.ts';
-
-/** The invented menus, in the shape of opened ones. */
-const invented = (): Record<WeekKey, OpenedMenu> =>
-  Object.fromEntries(demoMenus(new Date()).map(({ week, dishes }) => [week, { openedAt: null, dishes }]));
+import { loadMenus, saveMenus } from './storage.ts';
 
 /**
- * Holds the menus: the spreadsheets the user opened, or the invented weeks until the first one. The planner starts over
- * with each opened file, on its week; what was planned is saved, and the invented weeks' plans are kept apart.
+ * Holds the menus of the spreadsheets the user opened. The planner starts over with each opened file, on its week; what
+ * was planned is saved.
  */
 export function App() {
   const [opened, setOpened] = useState(loadMenus);
-  const [demo] = useState(invented);
   const [latest, setLatest] = useState<{ week: WeekKey; count: number }>({ week: '', count: 0 });
   const [notice, setNotice] = useState('');
 
@@ -42,14 +36,7 @@ export function App() {
 
   return (
     <>
-      <Planner
-        key={`${opened ? 'opened' : 'demo'}:${latest.count}`}
-        demo={!opened}
-        menus={opened ?? demo}
-        startWeek={latest.week}
-        onOpenFile={openFile}
-        onNotice={setNotice}
-      />
+      <Planner key={latest.count} menus={opened} startWeek={latest.week} onOpenFile={openFile} onNotice={setNotice} />
       {notice && (
         <div className="toast" role="status">
           {notice}

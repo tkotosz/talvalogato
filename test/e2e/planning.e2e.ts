@@ -1,5 +1,6 @@
-// Walks through the planner in Chrome at phone width: on spreadsheets with invented dishes, and on the demo menu the app
-// starts with. A site on this computer answers for Teletál; nothing here contacts the real one. Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to use a browser other than the installed Chrome.
+// Walks through the planner in Chrome at phone width: on spreadsheets with invented dishes. A site on this
+// computer answers for Teletál; nothing here contacts the real one. Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to
+// use a browser other than the installed Chrome.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -58,8 +59,8 @@ after(async () => {
   if (detailsFolder) await rm(detailsFolder, { recursive: true, force: true });
 });
 
-/** Opens the app in a browser of its own, with the next two weeks' spreadsheets opened unless `demo` is set. */
-async function openPlanner({ demo = false, userAgent = undefined as string | undefined } = {}): Promise<{
+/** Opens the app in a browser of its own, with the next two weeks' spreadsheets opened unless `empty` is set. */
+async function openPlanner({ empty = false, userAgent = undefined as string | undefined } = {}): Promise<{
   page: Page;
   errors: string[];
 }> {
@@ -77,9 +78,9 @@ async function openPlanner({ demo = false, userAgent = undefined as string | und
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto(base);
-  await waitForWeek(page);
+  await page.locator('.menu-file').waitFor();
   // The week opened last is the one shown.
-  if (!demo) for (const offset of [2, 1]) await openSpreadsheet(page, weekFromNow(offset));
+  if (!empty) for (const offset of [2, 1]) await openSpreadsheet(page, weekFromNow(offset));
   return { page, errors };
 }
 
@@ -325,7 +326,7 @@ test('a weekly spending limit shows what is left, hides what does not fit, and s
   const text = async (selector: string) => (await page.locator(selector).innerText()).replace(/\s/g, '');
   await page.getByRole('button', { name: 'Beállítások' }).click();
   await page.getByLabel('Heti költségkeret').check();
-  // Every demo soup costs at least 850 Ft and every main at least 1,690 Ft, so no main fits next to a soup.
+  // Every invented soup costs at least 850 Ft and every main at least 1,690 Ft, so no main fits next to a soup.
   await page.locator('#weekly-budget').fill('2500');
   await page.getByRole('button', { name: 'Mentés' }).click();
   await page.locator('dialog[open]').waitFor({ state: 'detached' });
@@ -472,9 +473,13 @@ test('details load for the card on screen and the next three, and a failed dish 
   await addRows(page, 'Leves');
   await pickFromOverview(page, 'Leves');
   await page.locator('.day-calories', { hasText: 'legalább' }).waitFor();
+  const dayCalories = async () =>
+    Number(/[\d,]+/.exec((await page.locator('.day-calories').innerText()).replace(/\s/g, ''))![0].replace(',', '.'));
+  const soupOnly = await dayCalories();
   teletal.failing.clear();
   await page.getByRole('button', { name: 'Újra', exact: true }).click();
   await page.locator('.day-calories', { hasText: /^Ma \d+/ }).waitFor();
+  assert.ok((await dayCalories()) > soupOnly, 'the main course is added to the soup');
   assert.equal(await page.locator('.details-status').count(), 0);
 
   // The plan keeps the details of its dishes.
@@ -491,37 +496,26 @@ test('details load for the card on screen and the next three, and a failed dish 
   );
 });
 
-test('without a spreadsheet the app runs on invented dishes, adds up the day and leaves out the cart', async () => {
-  const { page, errors } = await openPlanner({ demo: true });
-  assert.match(await page.locator('.demo-banner').innerText(), /Bemutató étlap/);
-  assert.equal(await page.locator('.menu-updated').count(), 0);
-  assert.doesNotMatch(await page.locator('.unofficial-notice').innerText(), /Teletál tulajdona/);
-  await page.screenshot({ path: `${screenshots}demo-week.png`, fullPage: true });
+test('without a spreadsheet the app only asks for one, and an opened week shows up', async () => {
+  const { page, errors } = await openPlanner({ empty: true });
+  assert.equal(await page.locator('#week, .menu-updated, .filter-summary').count(), 0);
+  assert.ok(await page.getByRole('button', { name: 'Válogatás indítása' }).isDisabled());
+  await page.screenshot({ path: `${screenshots}no-week.png`, fullPage: true });
+  for (const step of ['Ételek', 'Áttekintés']) {
+    await page.locator('.step-progress').getByRole('button', { name: step }).click();
+    await page.locator('.placeholder-card', { hasText: 'Előbb nyisd meg a hét étlapját' }).waitFor();
+  }
+  assert.ok(await page.getByRole('button', { name: 'Kosárhoz adás' }).isDisabled());
 
-  await page.getByRole('button', { name: 'Válogatás indítása' }).click();
-  await addRows(page, 'Leves', 'Főétel');
-  assert.equal(await page.locator('.day-calories').count(), 0, 'nothing to add up yet');
-  await pickFromOverview(page, 'Leves');
-  const total = async () => Number(/Ma ([\d,]+)/.exec(await page.locator('.day-calories').innerText())![1]!.replace(',', '.'));
-  const soup = await total();
-  await pickFromOverview(page, 'Főétel');
-  assert.ok((await total()) > soup);
-  await page.screenshot({ path: `${screenshots}demo-tray.png`, fullPage: true });
-  await page.locator('.step-progress').getByRole('button', { name: 'Áttekintés' }).click();
-  await page.locator('.review').waitFor();
-  assert.equal(await page.getByRole('button', { name: 'Kosárhoz adás' }).count(), 0);
-  await page.screenshot({ path: `${screenshots}demo-overview.png`, fullPage: true });
-
-  // The plan of the invented week does not reach the real one, even though it is the same week.
   await page.locator('.step-progress').getByRole('button', { name: 'Hét' }).click();
   await openSpreadsheet(page, weekFromNow(1));
-  assert.equal(await page.locator('.demo-banner').count(), 0);
-  await page.getByRole('button', { name: 'Válogatás indítása' }).waitFor();
+  assert.equal(await page.locator('#week option').count(), 1);
+  assert.ok(await page.getByRole('button', { name: 'Válogatás indítása' }).isEnabled());
   assert.deepEqual(errors, []);
 });
 
 test('a spreadsheet can be dropped on the page, stays open after a reload, and a wrong file says what is wrong', async () => {
-  const { page, errors } = await openPlanner({ demo: true });
+  const { page, errors } = await openPlanner({ empty: true });
   const alert = page.locator('.menu-file [role=alert]');
   await chooseFile(page, 'x.xls', workbook({ Munka1: [['x']] }));
   await alert.filter({ hasText: 'Ez nem a Teletál heti étlapja' }).waitFor();
@@ -529,7 +523,7 @@ test('a spreadsheet can be dropped on the page, stays open after a reload, and a
   await chooseFile(page, name, data);
   await alert.filter({ hasText: 'Erre a hétre már nem rendelhetsz' }).waitFor();
   await page.screenshot({ path: `${screenshots}wrong-file.png`, fullPage: true });
-  assert.equal(await page.locator('.demo-banner').count(), 1, 'the invented menu stays');
+  assert.equal(await page.locator('#week').count(), 0, 'no week was opened');
 
   const dropped = inventedSpreadsheet(weekFromNow(1));
   const transfer = await page.evaluateHandle(
@@ -542,7 +536,6 @@ test('a spreadsheet can be dropped on the page, stays open after a reload, and a
   );
   await page.locator('.menu-file').dispatchEvent('drop', { dataTransfer: transfer });
   await page.locator('.menu-updated', { hasText: 'Étlap megnyitva: ma' }).waitFor();
-  assert.equal(await page.locator('.demo-banner').count(), 0);
   await page.reload();
   await page.locator('.menu-updated').waitFor();
   assert.equal(await page.locator('#week option').count(), 1);

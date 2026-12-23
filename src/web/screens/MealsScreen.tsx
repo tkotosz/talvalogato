@@ -31,8 +31,8 @@ export function MealsScreen({
   done: boolean;
   /** The day's tray in progress, or null before its first row. */
   custom: CustomDraft | null;
-  /** The week whose Teletál menu the cards link to, or null for no links, as in the demo. */
-  teletalWeek: WeekKey | null;
+  /** The week whose Teletál menu the cards link to. */
+  teletalWeek: WeekKey;
   dispatch(action: PlannerAction): void;
   onOpenSettings(): void;
 }) {

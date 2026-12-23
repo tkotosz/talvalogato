@@ -251,7 +251,7 @@ export function CustomDay({
   /** What the weekly spending limit leaves for the day, or null without a limit. */
   money: number | null;
   /** The week whose Teletál menu the cards link to, or null for no links. */
-  teletalWeek: WeekKey | null;
+  teletalWeek: WeekKey;
   dispatch(action: PlannerAction): void;
   onOpenSettings(): void;
 }) {
@@ -318,7 +318,7 @@ interface RowProps {
   preferences: Preferences;
   /** What the weekly spending limit leaves for the day, or null without a limit. */
   dayMoney: number | null;
-  teletalWeek: WeekKey | null;
+  teletalWeek: WeekKey;
   dispatch(action: PlannerAction): void;
   onOpenSettings(): void;
 }

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, beforeEach, test } from 'node:test';
 import { answerDetails } from '../src/server/api.ts';
 import { createDetailsReader, dishKey } from '../src/server/details.ts';
-import { demoDishes } from '../src/demo/menu.ts';
+import { inventedDishes } from './invented-dishes.ts';
 import { startInventedTeletal } from './invented-teletal.ts';
 
 const week = '2026-W48';
@@ -29,7 +29,7 @@ after(async () => {
 
 test('a dish is read from its page once, and from this computer after that', async () => {
   const folder = await newFolder();
-  const dish = demoDishes(week).find(({ id }) => id === '1:F1')!;
+  const dish = inventedDishes(week).find(({ id }) => id === '1:F1')!;
   const details = await createDetailsReader(folder, teletal.url)({ week, day: 1, code: 'F1' });
   assert.equal(details.id, '1:F1');
   assert.equal(details.kcal, dish.kcal);
