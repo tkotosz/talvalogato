@@ -40,14 +40,6 @@ export function useSwipeKeys(
   }, [card, active, keys]);
 }
 
-/** How a deck names its items: set menus or single dishes. */
-export interface DeckNouns {
-  /** "… menühöz nem érhető el kalóriaadat" */
-  missing: string;
-  /** The button that brings back passed cards. */
-  again: string;
-}
-
 /**
  * A swipe deck for the plan's day. It turns `candidates` into cards with `buildOptions` and hides cards the user
  * already passed or put back, using the day's swipe history.
@@ -57,10 +49,9 @@ export function SwipeDeck({
   day,
   candidates,
   buildOptions,
-  target,
   priceTarget,
   teletalWeek,
-  nouns,
+  again,
   empty,
   onAction,
 }: {
@@ -68,13 +59,12 @@ export function SwipeDeck({
   day: Day;
   candidates: Dish[];
   buildOptions(dishes: Dish[]): MenuOption[];
-  /** Calories a card may have before it shows as over the target, or null. */
-  target: number | null;
   /** Forints a card may cost before it shows as over what the spending limit leaves, or null. */
   priceTarget: number | null;
   /** The week whose Teletál menu the cards link to, or null for no links. */
   teletalWeek: WeekKey | null;
-  nouns: DeckNouns;
+  /** The button that brings back passed cards. */
+  again: string;
   /** Shown when no card can be offered at all, given the candidates. */
   empty(dishes: Dish[]): ReactNode;
   onAction(action: DeckAction, option: MenuOption | undefined): void;
@@ -82,7 +72,6 @@ export function SwipeDeck({
   const card = useRef<SwipeCardHandle>(null);
   const [animation, setAnimation] = useState(0);
   const options = buildOptions(candidates);
-  const unavailable = candidates.filter(dish => dish.kcal === null).length;
   const queue = dayQueue(options, { ...plan, day });
   const top = queue[0];
   const act = (action: DeckAction) => {
@@ -102,7 +91,7 @@ export function SwipeDeck({
             </span>
             <h2>Elfogytak a lehetőségek</h2>
             <button type="button" className="button secondary" onClick={() => act('restart')}>
-              <RotateCcw size={17} /> {nouns.again}
+              <RotateCcw size={17} /> {again}
             </button>
           </div>
         ) : !top ? (
@@ -120,7 +109,7 @@ export function SwipeDeck({
                 if (direction !== 'down') act(direction);
               }}
             >
-              <MealCard option={top} target={target} priceTarget={priceTarget} teletalWeek={teletalWeek} />
+              <MealCard option={top} priceTarget={priceTarget} teletalWeek={teletalWeek} />
             </SwipeCard>
           </>
         )}
@@ -146,11 +135,6 @@ export function SwipeDeck({
         <div className="day-links" aria-live="polite">
           {number.format(queue.length)} lehetőség maradt
         </div>
-      )}
-      {unavailable > 0 && (
-        <p className="nutrition-note">
-          {number.format(unavailable)} {nouns.missing} nem érhető el kalóriaadat.
-        </p>
       )}
     </>
   );

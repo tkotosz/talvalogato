@@ -1,10 +1,11 @@
 import { Flame, Sparkles } from 'lucide-react';
+import { calorieSum } from '../../core/calories.ts';
 import { groupedDishes } from '../../core/custom.ts';
 import { optionAllergens } from '../../core/filters.ts';
 import { menuCourseNames } from '../../core/planning.ts';
 import type { MenuOption } from '../../core/types.ts';
-import { calories, money } from '../format.ts';
-import { AllergenLine, MealPhotos } from './MealCard.tsx';
+import { calories, caloriesTotal, money } from '../format.ts';
+import { AllergenLine, MealPhotos, photoCourses } from './MealCard.tsx';
 
 /** How many portions a line orders, written before it when more than one, such as "2 × ". */
 export function portionsPrefix(quantity: number): string {
@@ -19,27 +20,18 @@ export function menuCode(option: MenuOption): string {
 /** A combined day, saved or generated: its dishes with their Teletál codes, and the totals. */
 export function CustomMenuCard({
   option,
-  target,
   generated = false,
 }: {
   option: MenuOption;
-  target: number | null;
   /** A menu the app put together and the user has not accepted yet. */
   generated?: boolean;
 }) {
-  const { kcal, price } = option;
   // Portions of the same dish are one line.
   const lines = groupedDishes(option.dishes);
-  const overTarget = target !== null && kcal !== null && kcal > target;
-  // A Teletál set menu shows one photo per course, like on its own card; a single dish shows its own photo.
-  const photos = lines
-    .map(line => line.dish)
-    .flatMap((dish): { name: string; kind?: string; photo?: string | null }[] =>
-      !dish.course && dish.components?.length ? dish.components : [dish],
-    );
+  const photos = lines.flatMap(line => photoCourses(line.dish));
   return (
     <article className="meal-card">
-      <MealPhotos courses={photos} coverPhoto={option.photo} />
+      <MealPhotos courses={photos} />
       <div className="meal-content">
         <h2 lang="hu">
           {generated ? (
@@ -83,13 +75,12 @@ export function CustomMenuCard({
         </ul>
         <AllergenLine allergens={optionAllergens(option)} />
         <div className="meal-meta">
-          <span className={`calorie-badge${overTarget ? ' over-target' : ''}`}>
+          <span className="calorie-badge">
             <Flame size={17} />
-            {calories(kcal)}
+            {caloriesTotal(calorieSum(option.dishes))}
           </span>
-          <span>{money(price)}</span>
+          <span>{money(option.price)}</span>
         </div>
-        {option.custom?.overLimit && <p className="over-limit-note">Kereten felül, engedélyezve</p>}
       </div>
     </article>
   );

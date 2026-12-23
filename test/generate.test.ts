@@ -9,7 +9,7 @@ import {
   type PlannerContext,
   type PlannerState,
 } from '../src/core/planner.ts';
-import { calorieLimit, newPreferences, orderSummary } from '../src/core/planning.ts';
+import { newPreferences, orderSummary } from '../src/core/planning.ts';
 import type { CustomCourse, Day, Dish, Preferences } from '../src/core/types.ts';
 
 const w48 = '2026-W48';
@@ -19,20 +19,13 @@ const weeks = [{ key: '2026-W48' }];
 
 function dish(code: string, course: CustomCourse, kcal: number | null, day: Day = 3): Dish {
   return {
-    id: `${day}:1:${code}`,
+    id: `${day}:${code}`,
     day,
-    type: 1,
     code,
-    kind: course === 'soup' ? 'soup' : course === 'dessert' ? 'dessert' : 'main',
     name: `${code} dish`,
     price: 1000,
-    section: course,
-    groupId: course,
     category: course,
-    cuisine: null,
     menuName: code,
-    weekend: false,
-    pickerEligible: true,
     course,
     kcal,
   };
@@ -44,7 +37,6 @@ const desserts = [dish('S1', 'dessert', 400), dish('S2', 'dessert', 60)];
 const drink = dish('NF1', 'drink', null);
 const catalog = [...soups, ...mains, ...desserts, drink, ...[4, 5].map(day => dish('A1', 'soup', 300, day))];
 const context: PlannerContext = { weeks, catalog, now };
-const limited: Preferences = { ...newPreferences, limitCalories: true, calories: 1000, tolerance: 10 };
 
 function run(state: PlannerState, ...actions: PlannerAction[]): PlannerState {
   return actions.reduce((current, action) => reducePlanner(current, action, context), state);
@@ -67,7 +59,6 @@ function generatedDay(preferences: Preferences = newPreferences, seed = 7, ...be
 const draft = (state: PlannerState) => state.plans[w48]!.custom[3]!;
 /** The dish codes on the tray's rows, by row. */
 const codes = (state: PlannerState) => draft(state).rows.map(row => row.dish?.code ?? null);
-const total = (dishes: (Dish | undefined)[]) => dishes.reduce((sum, item) => sum + (item?.kcal ?? 0), 0);
 
 test('the seeded sequence repeats for the same seed and stays within [0, 1)', () => {
   let seed = 42;
@@ -100,36 +91,12 @@ test('every dish is offered once before any dish comes back', () => {
     generator = next.generator;
   }
   assert.deepEqual(offered.sort(), ['I1', 'I2', 'I3', 'I4']);
-  assert.deepEqual(generator.shown, { '3:1:I1': 1, '3:1:I2': 1, '3:1:I3': 1, '3:1:I4': 1 });
+  assert.deepEqual(generator.shown, { '3:I1': 1, '3:I2': 1, '3:I3': 1, '3:I4': 1 });
 });
 
-test('with a calorie limit every menu fits and leaves room for the courses after the main', () => {
-  const limit = calorieLimit(limited);
-  let generator = startGenerator(11);
-  const mainsOffered = new Set<string>();
-  for (let round = 0; round < 40; round++) {
-    const next = generateMenu(catalog, ['soup', 'main', 'dessert', 'drink'], limited, generator);
-    const [soup, main, dessert, drink] = next.dishes;
-    assert.equal(drink, undefined, 'a drink without calories cannot count toward the limit');
-    assert.ok(soup && main && dessert);
-    assert.ok(total(next.dishes) <= limit, `${total(next.dishes)} kcal fits ${limit}`);
-    mainsOffered.add(main.code);
-    generator = next.generator;
-  }
-  // 1,400 kcal never fits under 1,100; 880 kcal fits only with the lightest soup and dessert (150 + 60).
-  assert.deepEqual([...mainsOffered].sort(), ['I1', 'I3', 'I4']);
-});
-
-test('generation reports an empty choice and a limit the lightest dishes exceed', () => {
+test('generation reports an empty choice, and leaves a row empty when the settings exclude its dishes', () => {
   assert.equal(generationProblem(catalog, ['cold'], newPreferences), 'empty');
-  assert.equal(generationProblem(catalog, ['soup', 'main'], limited), null);
-  const tight = { ...limited, calories: 600, tolerance: 0 };
-  assert.equal(generationProblem(catalog, ['soup', 'main', 'dessert'], tight), 'calories');
-  assert.deepEqual(generateMenu(catalog, ['soup', 'main', 'dessert'], tight, startGenerator(1)).dishes, [
-    undefined,
-    undefined,
-    undefined,
-  ]);
+  assert.equal(generationProblem(catalog, ['soup', 'main'], newPreferences), null);
   const excluded = { ...newPreferences, filterCodes: true, excludedCodes: ['I1', 'I2', 'I3', 'I4'] };
   const { dishes } = generateMenu(catalog, ['soup', 'main'], excluded, startGenerator(1));
   assert.equal(dishes[0]?.course, 'soup');
@@ -185,7 +152,7 @@ test('keeping an idea puts it on the tray, where extras can join before leaving 
   );
   const saved = state.plans[w48]!.slots[3]!;
   assert.equal(saved.kind, 'custom');
-  assert.deepEqual(saved.custom, { courses: ['soup', 'main', 'dessert'], overLimit: false });
+  assert.deepEqual(saved.custom, { courses: ['soup', 'main', 'dessert'] });
   assert.deepEqual(
     orderSummary(state.plans[w48]!, [3, 4, 5], catalog, newPreferences).lines.map(line => line.code),
     [rows[0]!.dish!.code, rows[1]!.dish!.code, 'S2'].sort(),
@@ -210,18 +177,6 @@ test('a day with nothing to generate shows the idea stage without a menu', () =>
   assert.equal(draft(state).stage, 'generated');
   assert.deepEqual(codes(state), [null, null]);
   assert.equal(run(state, { type: 'acceptGenerated', day: 3 }), state);
-});
-
-test('an idea fills only the empty rows and fits the calories the rest of the tray leaves', () => {
-  const pickMain = (main: Dish): PlannerAction[] => [
-    { type: 'openStage', day: 3, stage: 1 },
-    { type: 'pickCourse', day: 3, dish: main },
-  ];
-  // 1100 kcal in all; the 880 kcal main leaves room only for the 150 kcal soup.
-  const state = generatedDay(limited, 7, ...pickMain(mains[3]!));
-  assert.deepEqual(draft(state).generator?.rows, [0]);
-  assert.deepEqual(codes(state), ['A3', 'I4']);
-  assert.equal(generationProblem(catalog, ['soup'], limited, 1000), 'calories');
 });
 
 test('Vissza from an idea returns to the tray as it was, and a tray without empty rows gets no idea', () => {
@@ -264,7 +219,6 @@ test('an idea fills every empty row, extras and repeated courses included, and n
 
   const setMenu: Dish = {
     ...dish('M1', 'main', 900),
-    kind: 'menu',
     course: null,
     menuName: 'Menü 1',
     components: [
@@ -290,10 +244,9 @@ test('an idea fills every empty row, extras and repeated courses included, and n
   assert.equal(draft(state).rows[1]?.dish?.course, 'dessert');
 });
 
-test('an idea fills an empty set-menu row together with the empty extras, within the calorie limit', () => {
-  const lightMenu: Dish = {
+test('an idea fills an empty set-menu row together with the empty extras', () => {
+  const lunchMenu: Dish = {
     ...dish('M1', 'main', 700),
-    kind: 'menu',
     course: null,
     menuName: 'Menü 1',
     components: [
@@ -301,16 +254,17 @@ test('an idea fills an empty set-menu row together with the empty extras, within
       { name: 'Főétel', kcal: 500, kind: 'main', photo: null },
     ],
   };
-  const heavyMenu: Dish = { ...lightMenu, id: '3:1:M2', code: 'M2', kcal: 1050 };
-  const withMenus = { ...context, catalog: [...catalog, lightMenu, heavyMenu] };
+  const withMenus = { ...context, catalog: [...catalog, lunchMenu] };
   const actions: PlannerAction[] = [
     { type: 'navigate', step: 'meals' },
     { type: 'addCourse', day: 3, course: 'menu' },
     { type: 'addCourse', day: 3, course: 'dessert' },
     { type: 'startGenerated', day: 3, seed: 7 },
   ];
-  // 1100 kcal: the heavy menu leaves no room for any dessert, so the light one comes with a dessert.
-  const state = actions.reduce((current, action) => reducePlanner(current, action, withMenus), initialPlanner({}, limited));
+  const state = actions.reduce(
+    (current, action) => reducePlanner(current, action, withMenus),
+    initialPlanner({}, newPreferences),
+  );
   assert.deepEqual(draft(state).generator?.rows, [0, 1]);
   assert.equal(draft(state).rows[0]?.dish?.code, 'M1');
   assert.ok(draft(state).rows[1]?.dish);
@@ -332,7 +286,6 @@ test('a tray of a single row gets no idea, since filling one row is a plain pick
 test('an idea fills a set-menu row with a lunch menu, and with a full-day menu only on a day without one', () => {
   const lunchMenu: Dish = {
     ...dish('M1', 'main', 900),
-    kind: 'menu',
     course: null,
     menuName: 'Menü 1',
     components: [
@@ -340,7 +293,7 @@ test('an idea fills a set-menu row with a lunch menu, and with a full-day menu o
       { name: 'Főétel', kcal: 600, kind: 'main', photo: null },
     ],
   };
-  const fullDay: Dish = { ...lunchMenu, id: '3:1:Z10', code: 'Z10', menuName: 'Full Day', kcal: 2000 };
+  const fullDay: Dish = { ...lunchMenu, id: '3:Z10', code: 'Z10', menuName: 'Full Day', kcal: 2000 };
   const ideaWith = (menus: Dish[], seed = 7) => {
     const withMenus = { ...context, catalog: [...catalog, ...menus] };
     const actions: PlannerAction[] = [
@@ -355,33 +308,23 @@ test('an idea fills a set-menu row with a lunch menu, and with a full-day menu o
   assert.equal(draft(ideaWith([fullDay])).rows[0]?.dish?.code, 'Z10');
 });
 
-test('with a calorie limit and a spending limit an idea finds the dishes that fit both together', () => {
-  // The lightest dishes are the dearest and the cheapest are the heaviest; only the two middle ones fit both limits.
-  const priced = (code: string, course: CustomCourse, kcal: number, price: number): Dish => ({
-    ...dish(code, course, kcal),
-    price,
-  });
-  const pairs = [
-    priced('AL', 'soup', 100, 3000),
-    priced('AC', 'soup', 500, 500),
-    priced('AB', 'soup', 300, 1500),
-    priced('IL', 'main', 200, 3000),
-    priced('IC', 'main', 800, 500),
-    priced('IB', 'main', 500, 1500),
+test('with a spending limit an idea keeps money for the rows still to fill', () => {
+  const priced = (code: string, course: CustomCourse, price: number): Dish => ({ ...dish(code, course, null), price });
+  const pool = [
+    priced('AC', 'soup', 500),
+    priced('AD', 'soup', 2500),
+    priced('IC', 'main', 1000),
+    priced('IB', 'main', 1500),
+    priced('ID', 'main', 3000),
   ];
-  const both = { ...newPreferences, limitCalories: true, calories: 900, tolerance: 0 };
-  assert.equal(generationProblem(pairs, ['soup', 'main'], both, 0, 3200), null);
   for (let seed = 0; seed < 20; seed++) {
-    const { dishes } = generateMenu(pairs, ['soup', 'main'], both, startGenerator(seed), 0, 3200);
-    assert.deepEqual(
-      dishes.map(item => item?.code),
-      ['AB', 'IB'],
-    );
+    const { dishes } = generateMenu(pool, ['soup', 'main'], newPreferences, startGenerator(seed), 2000);
+    assert.equal(dishes[0]?.code, 'AC', 'the dear soup leaves too little for any main');
+    assert.ok(['IC', 'IB'].includes(dishes[1]!.code));
   }
-  assert.equal(generationProblem(pairs, ['soup', 'main'], both, 0, 2900), 'money');
-  assert.equal(generationProblem(pairs, ['soup', 'main'], both, 650, 3200), 'calories');
-  assert.equal(generationProblem(pairs, ['soup', 'main'], newPreferences, 0, 999), 'money');
-  assert.equal(generationProblem(pairs, ['soup', 'main'], newPreferences, 0, 1000), null);
+  assert.equal(generationProblem(pool, ['soup', 'main'], newPreferences, 1499), 'money');
+  assert.equal(generationProblem(pool, ['soup', 'main'], newPreferences, 1500), null);
+  assert.deepEqual(generateMenu(pool, ['soup', 'main'], newPreferences, startGenerator(1), 1499).dishes, [undefined, undefined]);
 });
 
 test('an idea fits the money the weekly spending limit leaves after the rest of the tray', () => {
@@ -406,18 +349,6 @@ test('an idea that fills no row next to dishes already on the tray has nothing t
   // The soup alone is a menu, but the idea added nothing to it, so the idea screen shows why instead of a card.
   const state = generatedDay(spending(1500), 7, ...pickSoup);
   assert.equal(ideaFilled(draft(state)), false);
-  assert.notEqual(customOption(draft(state), spending(1500)), null);
+  assert.notEqual(customOption(draft(state)), null);
   assert.equal(run(state, { type: 'acceptGenerated', day: 3 }), state);
-
-  // The same with the calorie limit: the 880 kcal main leaves 20 kcal, and the lightest soup has 150.
-  const pickMain: PlannerAction[] = [
-    { type: 'openStage', day: 3, stage: 1 },
-    { type: 'pickCourse', day: 3, dish: mains[3]! },
-  ];
-  const tight = { ...limited, calories: 900, tolerance: 0 };
-  const calorieState = generatedDay(tight, 7, ...pickMain);
-  assert.deepEqual(codes(calorieState), [null, 'I4']);
-  assert.equal(ideaFilled(draft(calorieState)), false);
-  assert.notEqual(customOption(draft(calorieState), tight), null);
-  assert.equal(run(calorieState, { type: 'acceptGenerated', day: 3 }), calorieState);
 });

@@ -1,6 +1,6 @@
-import { allAllergens, inAllergenOrder } from './allergens.ts';
+import { calorieSum, type CalorieSum } from './calories.ts';
 import { isCourse } from './courses.ts';
-import { allDislikes, dishIssue, ownDislikeWord } from './filters.ts';
+import { dishIssue } from './filters.ts';
 import { addDays, mondayOfWeek, todayInBudapest } from './weeks.ts';
 import type {
   CartLine,
@@ -22,61 +22,21 @@ import type {
 export const days = ['Hétfő', 'Kedd', 'Szerda', 'Csütörtök', 'Péntek', 'Szombat', 'Vasárnap'];
 export const allDays: Day[] = days.map((_, index) => index + 1);
 const fullDayCodes = new Set(['Z10', 'Z11', 'IRN']);
-const groupNames = new Map([
-  ['CzanikBalazs', 'Czanik Balázs'],
-  ['KlimaAnita', 'Somogyi Kovács Anita'],
-]);
 const emptyDraft: DayDraft = { excluded: [], deferred: [] };
 export const newPreferences: Preferences = {
-  limitCalories: false,
-  calories: 2000,
-  tolerance: 10,
   limitSpending: false,
   weeklyBudget: 15_000,
   filterCodes: false,
   excludedCodes: [],
   defaultDays: allDays,
-  diet: 'all',
-  filterAllergens: false,
-  excludedAllergens: [],
-  filterDislikes: false,
-  dislikes: [],
-  ownDislikes: [],
 };
 export const dishCodePattern = /^[A-Z0-9][A-Z0-9-]{0,15}$/i;
-/** The most own dislikes the settings keep. */
-export const maxOwnDislikes = 20;
 
 /** Preference values as stored or typed in, before validation. */
 export type PreferenceInput = { [Key in keyof Preferences]?: unknown };
 
 /** The swipe actions plus the whole-day decisions. */
 export type DeckAction = 'left' | 'up' | 'right' | 'skip' | 'restart';
-
-export function normalizeGroupTitle(title: string, section: string): string {
-  if (!title || title !== title.toLocaleUpperCase('hu')) return title;
-  const lower = title.toLocaleLowerCase('hu');
-  const name = groupNames.get(section);
-  if (name && lower.startsWith(`${name.toLocaleLowerCase('hu')} `)) return name + lower.slice(name.length);
-  return lower.replace(/^\p{L}/u, letter => letter.toLocaleUpperCase('hu'));
-}
-
-export function calorieLimit({ calories, tolerance }: Pick<Preferences, 'calories' | 'tolerance'>): number {
-  return Math.floor((calories * (100 + tolerance) + Number.EPSILON) / 10) / 10;
-}
-
-export function validCalorieBudget({ calories, tolerance }: PreferenceInput): boolean {
-  return (
-    typeof calories === 'number' &&
-    Number.isInteger(calories) &&
-    calories >= 1 &&
-    typeof tolerance === 'number' &&
-    Number.isFinite(tolerance) &&
-    tolerance >= 0 &&
-    tolerance <= 100 &&
-    Number.isFinite(calorieLimit({ calories, tolerance }))
-  );
-}
 
 /** Whether a weekly spending limit can be saved: a whole number of forints above zero. */
 export function validWeeklyBudget({ weeklyBudget }: PreferenceInput): boolean {
@@ -89,7 +49,6 @@ function normalizeDays(selection: unknown): Day[] {
 
 export function restorePreferences(values: PreferenceInput | null): Preferences {
   if (!values) return newPreferences;
-  const validBudget = validCalorieBudget(values);
   const validSpending = validWeeklyBudget(values);
   const excludedCodes = Array.isArray(values.excludedCodes)
     ? [
@@ -101,32 +60,11 @@ export function restorePreferences(values: PreferenceInput | null): Preferences 
       ]
     : [];
   return {
-    limitCalories: validBudget && values.limitCalories === true,
-    calories: validBudget ? (values.calories as number) : newPreferences.calories,
-    tolerance: validBudget ? (values.tolerance as number) : newPreferences.tolerance,
     limitSpending: validSpending && values.limitSpending === true,
     weeklyBudget: validSpending ? (values.weeklyBudget as number) : newPreferences.weeklyBudget,
     filterCodes: values.filterCodes === true,
     excludedCodes,
     defaultDays: normalizeDays(values.defaultDays),
-    diet: values.diet === 'vegetarian' || values.diet === 'vegan' ? values.diet : 'all',
-    filterAllergens: values.filterAllergens === true,
-    excludedAllergens: Array.isArray(values.excludedAllergens)
-      ? inAllergenOrder(allAllergens.filter(allergen => (values.excludedAllergens as unknown[]).includes(allergen)))
-      : [],
-    filterDislikes: values.filterDislikes === true,
-    dislikes: Array.isArray(values.dislikes)
-      ? allDislikes.filter(dislike => (values.dislikes as unknown[]).includes(dislike))
-      : [],
-    ownDislikes: Array.isArray(values.ownDislikes)
-      ? [
-          ...new Set(
-            values.ownDislikes
-              .map(word => (typeof word === 'string' ? ownDislikeWord(word) : null))
-              .filter(word => word !== null),
-          ),
-        ].slice(0, maxOwnDislikes)
-      : [],
   };
 }
 
@@ -225,12 +163,11 @@ function restoreDrafts(custom: Record<Day, StoredDraft>): Record<Day, CustomDraf
 }
 
 /**
- * The saved plans, one per week, without the weeks that have already ended. Unreadable entries are left out, and a single
- * plan saved before plans were kept per week becomes its week's plan.
+ * The saved plans, one per week, without the weeks that have already ended. Unreadable entries are left out.
  */
-export function restorePlans(stored: unknown, previous: unknown, now = new Date()): Record<WeekKey, Plan> {
+export function restorePlans(stored: unknown, now = new Date()): Record<WeekKey, Plan> {
   const today = todayInBudapest(now);
-  const entries = stored && typeof stored === 'object' ? Object.values(stored) : previous ? [previous] : [];
+  const entries = stored && typeof stored === 'object' ? Object.values(stored) : [];
   const plans: Record<WeekKey, Plan> = {};
   for (const entry of entries as Partial<StoredPlan>[]) {
     const monday = entry?.id && entry.week ? mondayOfWeek(entry.week) : null;
@@ -246,10 +183,10 @@ export function dayCandidates<T extends CatalogDish>(catalog: T[], day: Day): T[
   return catalog.filter(dish => dish.day === day || (day > 5 && dish.day === 5 && !ownCodes.has(dish.code)));
 }
 
-/** A set menu's courses: from its details, or from the name Teletál joins with " / " until they load. */
+/** A set menu's courses: from its details, or until they load from its name. A line without a name of its own has none. */
 export function menuCourseNames(dish: Dish): string[] {
   if (dish.components?.length) return dish.components.map(course => course.name);
-  return dish.name.split(' / ');
+  return dish.unnamed ? [] : dish.name.split(' / ');
 }
 
 /**
@@ -286,35 +223,31 @@ export function splitDishName(name: string): { title: string; description: strin
 }
 
 /**
- * A catalog line with its details from Teletál's dish page. Teletál's menu page names dishes briefly, its dish page at
- * length; the brief names are kept: the dish keeps its catalog name, and its courses take the parts of that name when
- * they match the courses one to one. Calories and photos come from the details.
+ * A menu line with its details from Teletál's dish page. The spreadsheet names dishes briefly, the dish page at length; the
+ * brief names are kept: the dish keeps its name, and its courses take the parts of that name when they match the courses
+ * one to one. A line the spreadsheet has no name for is named after its courses.
  */
-export function withDetails(dish: CatalogDish & Partial<Dish>, details: DishDetails | undefined): Dish {
-  if (!details || !Number.isFinite(details.kcal)) return { ...dish, kcal: null };
+export function withDetails(dish: Dish, details: DishDetails): Dish {
   const components = details.components ?? [];
+  const { unnamed, ...line } = dish;
+  if (unnamed) {
+    const name = components.map(course => course.name).join(' / ');
+    return name ? { ...line, ...details, id: dish.id, name } : { ...dish, ...details, id: dish.id };
+  }
   const parts = dish.name.split(' / ');
   const named = parts.length === components.length;
   return {
-    ...dish,
+    ...line,
     ...details,
-    kind: components.length > 1 ? 'menu' : dish.kind,
-    name: dish.name,
+    id: dish.id,
     components: named ? components.map((course, index) => ({ ...course, name: parts[index]! })) : components,
   };
 }
 
-export function menuDeck(dish: CatalogDish & Partial<Dish>): MenuDeckId | null {
-  if (fullDayCodes.has(dish.code)) return 'fullDay';
-  if (dish.code === 'IR') return 'lunch';
-  if (dish.kind !== 'menu' || dish.pickerEligible === false) return null;
-  if (!dish.components?.length) return 'lunch';
-  const kinds = new Set(dish.components.map(course => course.kind));
-  return kinds.has('soup') && kinds.has('main') ? 'lunch' : null;
-}
-
-export function matchesCalorieLimit(kcal: number | null, preferences: Preferences): boolean {
-  return !preferences.limitCalories || (Number.isFinite(kcal) && kcal! >= 0 && kcal! <= calorieLimit(preferences));
+/** The kind of set menu a line is, or null for a single dish. */
+export function menuDeck(dish: CatalogDish): MenuDeckId | null {
+  if (dish.course) return null;
+  return fullDayCodes.has(dish.code) ? 'fullDay' : 'lunch';
 }
 
 /**
@@ -335,15 +268,10 @@ export function selectionIssue(
   preferences: Preferences,
 ): string | null {
   const candidates = dayCandidates(catalog, day);
-  // Each picked dish as the current menu data has it, so a correction made after the pick counts.
+  // Each picked dish has to be on the menu as it was last opened.
   const current = option.dishes.map(dish => candidates.find(item => item.day === dish.day && item.code === dish.code));
   if (!eligible.includes(day) || current.some(dish => !dish)) return 'Már nem rendelhető';
-  const issue = current.map(dish => dishIssue(dish!, preferences)).find(Boolean);
-  if (issue) return issue;
-  // A custom day the user chose to take over the limit still goes to the cart.
-  if (!matchesCalorieLimit(option.kcal, preferences) && !option.custom?.overLimit)
-    return Number.isFinite(option.kcal) ? 'Kalóriakereten felül' : 'Nincs kalóriaadat';
-  return null;
+  return current.map(dish => dishIssue(dish!, preferences)).find(Boolean) ?? null;
 }
 
 export function dayQueue(options: MenuOption[], plan: Plan): MenuOption[] {
@@ -399,8 +327,8 @@ export interface OrderSummary {
   issues: Record<Day, string>;
   lines: CartLine[];
   total: number;
-  /** The calories of the days that can be sent, or null when any of them is unknown. */
-  kcal: number | null;
+  /** The calories of the days that can be sent. */
+  calories: CalorieSum;
 }
 
 export function orderSummary(plan: Plan, eligible: Day[], catalog: Dish[], preferences: Preferences): OrderSummary {
@@ -417,9 +345,6 @@ export function orderSummary(plan: Plan, eligible: Day[], catalog: Dish[], prefe
     issues,
     lines: cartLines({ slots }),
     total: Object.values(slots).reduce((sum, option) => sum + option.price, 0),
-    kcal: Object.values(slots).reduce<number | null>(
-      (sum, option) => (sum === null || !Number.isFinite(option.kcal) ? null : Math.round((sum + option.kcal!) * 10) / 10),
-      0,
-    ),
+    calories: calorieSum(Object.values(slots).flatMap(option => option.dishes)),
   };
 }

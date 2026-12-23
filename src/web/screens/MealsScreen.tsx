@@ -1,12 +1,13 @@
 import { ChevronRight, Flame, Truck, Wallet } from 'lucide-react';
-import { emptyTray, pickedDishes, totalCalories, totalPrice, trayCourseNames } from '../../core/custom.ts';
+import { calorieSum, type CalorieSum } from '../../core/calories.ts';
+import { emptyTray, pickedDishes, totalPrice, trayCourseNames } from '../../core/custom.ts';
 import type { PlannerAction } from '../../core/planner.ts';
-import { calorieLimit, days, moneyLeft, selectionIssue } from '../../core/planning.ts';
+import { days, moneyLeft, selectionIssue } from '../../core/planning.ts';
 import type { CustomDraft, Day, Dish, Plan, Preferences, WeekKey } from '../../core/types.ts';
 import { CustomMenuCard } from '../components/CustomMenuCard.tsx';
 import { MealCard } from '../components/MealCard.tsx';
 import { WeekProgress } from '../components/WeekProgress.tsx';
-import { calories, money } from '../format.ts';
+import { caloriesTotal, money } from '../format.ts';
 import { CustomDay } from './CustomDay.tsx';
 
 /** Step 2: one day at a time, on the day's tray. A finished day shows its decision. */
@@ -36,12 +37,10 @@ export function MealsScreen({
   onOpenSettings(): void;
 }) {
   const picked = plan.slots[day];
-  const budget = preferences.limitCalories ? calorieLimit(preferences) : null;
   const issue = done && picked && selectionIssue(picked, day, eligible, catalog, preferences);
   const dayMoney = moneyLeft(plan, day, eligible, preferences);
-  // The open tray counts in place of the day's saved pick, so the line follows every change on it.
-  const dayPrice = custom ? totalPrice(pickedDishes(custom)) : (picked?.price ?? 0);
-  const dayKcal = custom ? totalCalories(pickedDishes(custom)) : picked ? picked.kcal : 0;
+  // The open tray counts in place of the day's saved pick, so the lines follow every change on it.
+  const dayDishes = custom ? pickedDishes(custom) : (picked?.dishes ?? []);
   // The breadcrumb, while the tray has opened a row or an idea.
   const crumbs: { label: string; onClick?: () => void }[] = [];
   if (custom?.generator) {
@@ -55,9 +54,9 @@ export function MealsScreen({
   return (
     <main className="picker" aria-label={`Napi válogatás · ${days[day - 1]}`}>
       <WeekProgress plan={{ ...plan, day }} eligible={eligible} onSelect={value => dispatch({ type: 'openDay', day: value })} />
-      {budget !== null && <DayCalories eaten={dayKcal} limit={budget} />}
+      {dayDishes.length > 0 && <DayCalories sum={calorieSum(dayDishes)} />}
       {dayMoney !== null && (
-        <WeekSpending spent={preferences.weeklyBudget - dayMoney + dayPrice} limit={preferences.weeklyBudget} />
+        <WeekSpending spent={preferences.weeklyBudget - dayMoney + totalPrice(dayDishes)} limit={preferences.weeklyBudget} />
       )}
       {!done && crumbs.length > 0 && (
         <nav className="day-steps" aria-label="A napi válogatás lépései">
@@ -91,9 +90,9 @@ export function MealsScreen({
         <>
           <div className="deck">
             {picked?.kind === 'custom' ? (
-              <CustomMenuCard option={picked} target={budget} />
+              <CustomMenuCard option={picked} />
             ) : picked ? (
-              <MealCard option={picked} target={budget} teletalWeek={teletalWeek} />
+              <MealCard option={picked} teletalWeek={teletalWeek} />
             ) : (
               <div className="placeholder-card">
                 <h2>Kihagytad ezt a napot</h2>
@@ -119,18 +118,12 @@ export function MealsScreen({
   );
 }
 
-/** The day's calories so far, against the daily calorie limit; `eaten` is null when a dish has no calorie data. */
-function DayCalories({ eaten, limit }: { eaten: number | null; limit: number }) {
-  const over = eaten !== null && eaten > limit;
+/** The day's calories so far. */
+function DayCalories({ sum }: { sum: CalorieSum }) {
   return (
-    <p className={over ? 'day-calories over' : 'day-calories'} aria-live="polite">
+    <p className="day-calories" aria-live="polite">
       <Flame size={17} aria-hidden="true" />
-      <span>
-        {eaten === null
-          ? `Egy étel kalóriája ismeretlen · napi keret ${calories(limit)}`
-          : `Ma ${calories(eaten)} · ` +
-            (over ? `${calories(eaten - limit)}-val a napi keret felett` : `még ${calories(limit - eaten)} a napi keretből`)}
-      </span>
+      <span>Ma {caloriesTotal(sum)}</span>
     </p>
   );
 }

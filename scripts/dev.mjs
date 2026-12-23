@@ -1,13 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { watch } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
 import { createServer } from 'node:http';
-import { buildDevWorker } from './build.mjs';
+import { extname } from 'node:path';
+import { buildSite } from './build.mjs';
 
 const port = Number(process.env.TALVALOGATO_PORT ?? 4173);
-// A folder written by `npm run refresh-menu`; without it the Worker reads the published data branch.
-const menuDir = process.env.TALVALOGATO_MENU_DIR;
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+};
 const clients = new Set();
 let current;
 let timer;
@@ -32,8 +37,8 @@ async function rebuild() {
   do {
     rebuildQueued = false;
     try {
-      const worker = await buildDevWorker();
-      current = { worker, revision: randomUUID() };
+      const files = await buildSite();
+      current = { files, revision: randomUUID() };
       for (const client of clients) sendRevision(client);
       console.log('Built Tálválogató (live reload)');
     } catch (error) {
@@ -57,15 +62,9 @@ function withLiveReload(html, revision) {
   return html.includes('</body>') ? html.replace('</body>', `${script}\n</body>`) : html + script;
 }
 
-const server = createServer(async (incoming, outgoing) => {
-  const url = new URL(incoming.url, `http://127.0.0.1:${server.address().port}`);
-  if (menuDir && url.pathname.startsWith('/__dev/menu/')) {
-    const file = join(menuDir, basename(url.pathname));
-    const data = await readFile(file).catch(() => null);
-    outgoing.writeHead(data ? 200 : 404, { 'Content-Type': 'application/json; charset=utf-8' }).end(data ?? '');
-    return;
-  }
-  if (url.pathname === '/__dev/reload' && incoming.method === 'GET') {
+const server = createServer((incoming, outgoing) => {
+  const { pathname } = new URL(incoming.url, 'http://127.0.0.1');
+  if (pathname === '/__dev/reload' && incoming.method === 'GET') {
     outgoing.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
     outgoing.write('retry: 500\n\n');
     clients.add(outgoing);
@@ -81,22 +80,11 @@ const server = createServer(async (incoming, outgoing) => {
     return;
   }
 
-  try {
-    const env = menuDir ? { MENU_DATA_URL: `http://127.0.0.1:${server.address().port}/__dev/menu/` } : {};
-    const response = await build.worker.fetch(new Request(url, { method: incoming.method, headers: incoming.headers }), env);
-    const headers = Object.fromEntries(response.headers);
-    if (incoming.method === 'GET' && headers['content-type']?.startsWith('text/html')) {
-      const html = withLiveReload(await response.text(), build.revision);
-      delete headers['content-length'];
-      outgoing.writeHead(response.status, headers).end(html);
-      return;
-    }
-    const body = Buffer.from(await response.arrayBuffer());
-    outgoing.writeHead(response.status, headers).end(body);
-  } catch (error) {
-    outgoing.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Szerverhiba.');
-    console.error(error);
-  }
+  const path = pathname === '/' ? '/index.html' : pathname;
+  const data = build.files.get(path);
+  if (!data) return void outgoing.writeHead(404).end();
+  outgoing.writeHead(200, { 'Content-Type': contentTypes[extname(path)], 'Cache-Control': 'no-store' });
+  outgoing.end(path === '/index.html' ? withLiveReload(data.toString(), build.revision) : data);
 });
 
 server.listen(port, '127.0.0.1', () => {

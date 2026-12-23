@@ -4,23 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:pages": "node scripts/build.mjs --pages",
+    "build:pages": "node scripts/build.mjs",
     "dev": "node --watch --watch-preserve-output scripts/dev.mjs",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
     "typecheck": "tsc -p . && tsc -p test",
     "test": "node --test test/*.test.ts",
-    "test:e2e": "node --test --test-concurrency=1 test/e2e/*.e2e.ts",
-    "refresh-menu": "node scripts/refresh-menu.ts",
-    "demo-menu": "node scripts/demo-menu.ts"
+    "test:e2e": "node --test --test-concurrency=1 test/e2e/*.e2e.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
     "lucide-react": "^1.90.0",
     "motion": "^15.0.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

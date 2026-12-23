@@ -1,4 +1,3 @@
-dist/
 pages-dist/
 .wrangler/
 test/e2e/screenshots/

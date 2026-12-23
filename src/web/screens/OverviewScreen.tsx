@@ -1,4 +1,5 @@
 import { ChevronRight, ClipboardList, Copy } from 'lucide-react';
+import { calorieSum } from '../../core/calories.ts';
 import { groupedDishes } from '../../core/custom.ts';
 import type { PlannerView } from '../../core/planner.ts';
 import { days, menuCourseNames, type OrderSummary } from '../../core/planning.ts';
@@ -6,7 +7,7 @@ import type { Day, MenuOption, Preferences } from '../../core/types.ts';
 import { menuCode, portionsPrefix } from '../components/CustomMenuCard.tsx';
 import { OrderReminder } from '../components/FilterNotes.tsx';
 import { shortDayLabel, weekOptionLabel } from '../../core/weeks.ts';
-import { appName, calories, copyText, money } from '../format.ts';
+import { appName, caloriesTotal, copyText, money } from '../format.ts';
 
 /** A menu in the overview: a title row with its code, then one row per item, all aligned on one grid. */
 function MenuItems({
@@ -35,7 +36,7 @@ function MenuItems({
 /** A custom day: its dishes with their Teletál codes, a set menu's courses each on its own line under the menu's code. */
 function CustomItems({ option }: { option: MenuOption }) {
   const items = groupedDishes(option.dishes).flatMap(({ dish, quantity }, index) =>
-    (dish.course ? [dish.name] : menuCourseNames(dish)).map((text, part) => ({
+    (dish.course || dish.unnamed ? [dish.name] : menuCourseNames(dish)).map((text, part) => ({
       key: `${index}:${part}`,
       code: dish.code,
       text: portionsPrefix(quantity) + text,
@@ -49,9 +50,7 @@ function SetMenuItems({ option }: { option: MenuOption }) {
   const [dish] = option.dishes;
   if (!dish) return null;
   const name = dish.menuName || dish.name;
-  const courses = (option.components?.length ? option.components.map(course => course.name) : [dish.name]).filter(
-    course => course && course !== name,
-  );
+  const courses = menuCourseNames(dish).filter(course => course && course !== name);
   return (
     <MenuItems
       code={dish.code}
@@ -74,7 +73,7 @@ export function OverviewScreen({
   onViewDay(day: Day): void;
 }) {
   const { plan, reviewDays, eligible, order } = view;
-  const { issues, total, kcal }: Omit<OrderSummary, 'lines'> = order ?? { issues: {}, total: 0, kcal: 0 };
+  const { issues, total, calories }: Omit<OrderSummary, 'lines'> = order ?? { issues: {}, total: 0, calories: calorieSum([]) };
   const summary = reviewDays.map(day => {
     const available = eligible.includes(day);
     const option = plan.slots[day];
@@ -100,7 +99,7 @@ export function OverviewScreen({
           ' – ' +
           dishes +
           ' · ' +
-          calories(option.kcal) +
+          caloriesTotal(calorieSum(option.dishes)) +
           (issue ? ' · ' + issue : '')
         );
       }),
@@ -148,7 +147,7 @@ export function OverviewScreen({
               </span>
               {option ? (
                 <span className="review-numbers">
-                  <strong>{calories(option.kcal)}</strong> · {money(option.price)}
+                  <strong>{caloriesTotal(calorieSum(option.dishes))}</strong> · {money(option.price)}
                 </span>
               ) : (
                 <span className="review-status">{status}</span>
@@ -156,7 +155,6 @@ export function OverviewScreen({
               {option && (
                 <span className="review-menu">
                   {option.kind === 'custom' ? <CustomItems option={option} /> : <SetMenuItems option={option} />}
-                  {option.custom?.overLimit && <span className="over-limit-note">Kereten felül, engedélyezve</span>}
                   {issue && <span className="selection-issue">{issue}</span>}
                 </span>
               )}
@@ -182,7 +180,7 @@ export function OverviewScreen({
       <div className="review-total">
         <span>{hasIssues ? 'Küldhető tételek összege' : 'Összesen'}</span>
         <strong>
-          {kcal === null ? 'ismeretlen kcal' : calories(kcal)} · {money(total)}
+          {caloriesTotal(calories)} · {money(total)}
         </strong>
       </div>
       {preferences.limitSpending && <SpendingNote total={total} limit={preferences.weeklyBudget} />}

@@ -1,81 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Info, SlidersHorizontal, Smartphone, Utensils } from 'lucide-react';
-import { initialPlanner, plannerView, reducePlanner, type PlannerAction, type PlannerContext } from '../core/planner.ts';
-import type { Dish } from '../core/types.ts';
-import { upcomingWeeks } from '../core/weeks.ts';
-import { CartDialogContent } from './components/CartDialog.tsx';
-import { InstallButton } from './components/InstallButton.tsx';
-import { Modal } from './components/Modal.tsx';
-import { PreferencesForm } from './components/PreferencesForm.tsx';
-import { StepBar, StepProgress, type DayAction } from './components/Steps.tsx';
-import { appName } from './format.ts';
-import { loadMenuCatalog, loadMenuWeeks } from './menu-client.ts';
-import { MealsScreen } from './screens/MealsScreen.tsx';
-import { OverviewScreen } from './screens/OverviewScreen.tsx';
-import { StatusScreen } from './screens/StatusScreen.tsx';
-import { WeekScreen } from './screens/WeekScreen.tsx';
-import { loadSaved, save } from './storage.ts';
-import { useLoad } from './useLoad.ts';
+import { demoMenus } from '../demo/menu.ts';
+import type { WeekKey } from '../core/types.ts';
+import { upcomingWeeks, weekOptionLabel } from '../core/weeks.ts';
+import { MenuFileError } from '../menu-file/menu.ts';
+import { Planner } from './Planner.tsx';
+import { loadMenus, saveMenus, type OpenedMenu } from './storage.ts';
 
-type Dialog = 'preferences' | 'resetPlan' | 'install' | 'cart';
+/** The invented menus, in the shape of opened ones. */
+const invented = (): Record<WeekKey, OpenedMenu> =>
+  Object.fromEntries(demoMenus(new Date()).map(({ week, dishes }) => [week, { openedAt: null, dishes }]));
 
+/**
+ * Holds the menus: the spreadsheets the user opened, or the invented weeks until the first one. The planner starts over
+ * with each opened file, on its week; what was planned is saved, and the invented weeks' plans are kept apart.
+ */
 export function App() {
-  const [planner, setPlanner] = useState(() => {
-    const saved = loadSaved();
-    return initialPlanner(saved.plans, saved.preferences);
-  });
-  const [calendarNow, setCalendarNow] = useState(() => new Date());
-  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [opened, setOpened] = useState(loadMenus);
+  const [demo] = useState(invented);
+  const [latest, setLatest] = useState<{ week: WeekKey; count: number }>({ week: '', count: 0 });
   const [notice, setNotice] = useState('');
-
-  const published = useLoad('weeks', signal => loadMenuWeeks(signal));
-  const publishedWeeks = published.state.phase === 'ready' ? published.state.value.weeks : [];
-  const menuUpdatedAt = published.state.phase === 'ready' ? published.state.value.updatedAt : null;
-  // The demo menu is invented, so nothing may reach the Teletál cart.
-  const demo = published.state.phase === 'ready' && published.state.value.demo === true;
-  const weeks = upcomingWeeks(publishedWeeks, calendarNow);
-  const weekError =
-    published.state.phase === 'error'
-      ? published.state.message
-      : published.state.phase === 'ready' && !publishedWeeks.length
-        ? 'Még nincs közzétett heti étlap.'
-        : publishedWeeks.length && !weeks.length
-          ? 'Még nincs elérhető következő hét.'
-          : '';
-
-  // The catalog depends on the active week, which does not depend on the catalog.
-  const week = plannerView(planner, { weeks, catalog: null, now: calendarNow }).week;
-  const catalog = useLoad(week || null, signal => loadMenuCatalog(week, signal));
-  const catalogItems: Dish[] | null = catalog.state.phase === 'ready' ? catalog.state.value : null;
-  const view = plannerView(planner, { weeks, catalog: catalogItems, now: calendarNow });
-  const { step, preferences } = planner;
-  const { day, eligible, availableDays, order } = view;
-  const showPicker = step === 'meals' && day !== undefined && catalogItems !== null;
-  const availabilityError = week ? (catalog.state.phase === 'error' ? catalog.state.message : '') : weekError;
-  const closeDialog = () => setDialog(null);
-
-  function dispatch(action: PlannerAction) {
-    const now = new Date();
-    const context: PlannerContext = { weeks: upcomingWeeks(publishedWeeks, now), catalog: catalogItems, now };
-    setCalendarNow(now);
-    setPlanner(current => reducePlanner(current, action, context));
-  }
-
-  useEffect(() => {
-    const update = () => setCalendarNow(new Date());
-    const timer = setInterval(update, 60_000);
-    window.addEventListener('focus', update);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('focus', update);
-    };
-  }, []);
-
-  useEffect(() => {
-    // Saving syncs with localStorage, an external system; the notice reports when the browser refuses.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!save(planner.plans, planner.preferences)) setNotice('A böngésző nem tudta menteni a változtatásokat.');
-  }, [planner.plans, planner.preferences]);
 
   useEffect(() => {
     if (!notice) return;
@@ -83,185 +26,30 @@ export function App() {
     return () => clearTimeout(id);
   }, [notice]);
 
-  const pickerDay = step === 'meals' ? day : null;
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [step, week, pickerDay]);
-
-  const customStage = showPicker && !view.dayDone ? view.custom?.stage : undefined;
-  // A row's deck or list is open: the stage is the row's index.
-  const inCourseDeck = typeof customStage === 'number';
-  const canReset = view.hasSavedProgress;
-  const dayAction: DayAction | null = !showPicker
-    ? step !== 'meals' && canReset
-      ? { label: 'Újrakezdés', onClick: () => setDialog('resetPlan') }
-      : null
-    : view.dayDone
-      ? { label: 'Nap szerkesztése', onClick: () => dispatch({ type: 'openDay', day, edit: true }) }
-      : inCourseDeck
-        ? { label: 'Nem kérek', onClick: () => dispatch({ type: 'clearCourse', day }) }
-        : null;
-
-  // The meal picker moves through the days in calendar order; a row's deck or list, or an idea, returns to the tray first.
-  const { previousDay, nextDay } = view;
-  const mealsNext =
-    nextDay !== undefined
-      ? { label: 'Következő nap', go: () => dispatch({ type: 'openDay', day: nextDay }) }
-      : { label: 'Áttekintés', go: () => dispatch({ type: 'navigate', step: 'overview' }) };
-  const mealsBack =
-    customStage !== undefined && customStage !== 'overview'
-      ? { label: 'Vissza', go: backInCustomDay }
-      : previousDay !== undefined
-        ? { label: 'Előző nap', go: () => dispatch({ type: 'openDay', day: previousDay }) }
-        : { label: 'Vissza', go: () => dispatch({ type: 'navigate', step: 'week' }) };
-
-  function backInCustomDay() {
-    if (customStage === 'generated') return dispatch({ type: 'cancelGenerated', day: day! });
-    dispatch({ type: 'openStage', day: day!, stage: 'overview' });
+  /** Reads a spreadsheet and shows its week. The reader is loaded only now, because it is larger than the app itself. */
+  async function openFile(file: File): Promise<void> {
+    const { readMenuFile } = await import('../menu-file/workbook.ts');
+    const now = new Date();
+    const { week, dishes } = readMenuFile(await file.arrayBuffer(), file.name, now);
+    const label = weekOptionLabel(week, 'short');
+    if (!upcomingWeeks([{ key: week }], now).length) throw new MenuFileError(`Erre a hétre már nem rendelhetsz: ${label}.`);
+    const next = { ...opened, [week]: { openedAt: now.toISOString(), dishes } };
+    const saved = saveMenus(next);
+    setOpened(next);
+    setLatest(({ count }) => ({ week, count: count + 1 }));
+    setNotice(saved ? `Megnyitva: ${label}` : 'Az étlap megnyílt, de a böngésző nem tudta elmenteni.');
   }
 
   return (
     <>
-      <header className="app-header">
-        <div className="header-inner">
-          <div className="brand">
-            <span className="brand-icon">
-              <Utensils size={20} />
-            </span>
-            <span className="brand-text">
-              <span>{appName}</span>
-              <span className="brand-version">{TALVALOGATO_VERSION}</span>
-            </span>
-          </div>
-          <div className="header-actions">
-            <button type="button" className="quiet-button" aria-label="Beállítások" onClick={() => setDialog('preferences')}>
-              <SlidersHorizontal size={17} />
-              <span>Beállítások</span>
-            </button>
-            <InstallButton onAppleHelp={() => setDialog('install')} />
-          </div>
-        </div>
-      </header>
-      {demo && (
-        <p className="demo-banner" role="note">
-          <Info size={18} aria-hidden="true" />
-          <span>
-            <b>Bemutató változat.</b> Az étlap kitalált, nem a Teletál valódi kínálata, ezért a kosárba küldés ki van kapcsolva.
-          </span>
-        </p>
-      )}
-      <StepProgress step={step} onNavigate={target => dispatch({ type: 'navigate', step: target })} />
-      {step === 'week' ? (
-        <WeekScreen
-          view={view}
-          weeks={weeks}
-          weekError={weekError}
-          menuUpdatedAt={demo ? null : menuUpdatedAt}
-          demo={demo}
-          catalog={catalog.state}
-          dispatch={dispatch}
-          onRetryWeeks={published.retry}
-          onRetryCatalog={catalog.retry}
-          preferences={preferences}
-          onOpenSettings={() => setDialog('preferences')}
-        />
-      ) : order ? (
-        <OverviewScreen
-          view={view}
-          preferences={preferences}
-          onNotice={setNotice}
-          onViewDay={value => dispatch({ type: 'openDay', day: value })}
-        />
-      ) : showPicker ? (
-        <MealsScreen
-          key={week + ':' + day + ':' + view.editing}
-          plan={view.plan}
-          day={day}
-          eligible={eligible}
-          catalog={catalogItems}
-          preferences={preferences}
-          done={view.dayDone}
-          custom={view.custom}
-          // The demo's dishes are invented, so they do not link to Teletál.
-          teletalWeek={demo ? null : week}
-          dispatch={dispatch}
-          onOpenSettings={() => setDialog('preferences')}
-        />
-      ) : (
-        <StatusScreen
-          step={step}
-          week={week}
-          error={availabilityError}
-          loading={!availabilityError && catalog.state.phase !== 'ready'}
-          noDaysSelected={availableDays.length > 0 && !eligible.length}
-          onRetry={week ? catalog.retry : published.retry}
-        />
-      )}
-      <StepBar
-        nextLabel={
-          step === 'week' ? (canReset ? 'Folytatás' : 'Válogatás indítása') : step === 'meals' ? mealsNext.label : undefined
-        }
-        step={step}
-        dayAction={dayAction}
-        nextHidden={demo && step === 'overview'}
-        backLabel={step === 'meals' ? mealsBack.label : undefined}
-        onBack={() => (step === 'meals' ? mealsBack.go() : dispatch({ type: 'navigate', step: 'meals' }))}
-        onNext={() =>
-          step === 'overview'
-            ? setDialog('cart')
-            : step === 'meals'
-              ? mealsNext.go()
-              : dispatch({ type: 'navigate', step: 'overview' })
-        }
-        disabled={step === 'week' ? catalogItems === null || !eligible.length : step === 'overview' && !order?.lines.length}
+      <Planner
+        key={`${opened ? 'opened' : 'demo'}:${latest.count}`}
+        demo={!opened}
+        menus={opened ?? demo}
+        startWeek={latest.week}
+        onOpenFile={openFile}
+        onNotice={setNotice}
       />
-      {dialog === 'preferences' && (
-        <Modal name="Beállítások" onClose={closeDialog} className="preferences-dialog">
-          <PreferencesForm
-            preferences={preferences}
-            week={week}
-            demo={demo}
-            onSave={value => {
-              dispatch({ type: 'savePreferences', preferences: value });
-              closeDialog();
-            }}
-          />
-        </Modal>
-      )}
-      {dialog === 'resetPlan' && (
-        <Modal name="Újrakezded a heti válogatást?" onClose={closeDialog}>
-          <p>A hét mentett választásai és válogatási előzményei törlődnek.</p>
-          <div className="modal-actions">
-            <button type="button" className="button secondary" onClick={closeDialog}>
-              Mégse
-            </button>
-            <button
-              type="button"
-              className="button primary"
-              onClick={() => {
-                dispatch({ type: 'resetWeek' });
-                closeDialog();
-              }}
-            >
-              Újrakezdés
-            </button>
-          </div>
-        </Modal>
-      )}
-      {dialog === 'install' && (
-        <Modal name={`A ${appName} telepítése`} onClose={closeDialog}>
-          <p>
-            <Smartphone size={19} className="inline-icon" /> iPhone-on nyisd meg az oldalt a Safariban, és a Megosztás menüben
-            válaszd a <b>Hozzáadás a Főképernyőhöz</b> lehetőséget. Ha megjelenik, kapcsold be a <b>Megnyitás webappként</b>{' '}
-            beállítást.
-          </p>
-        </Modal>
-      )}
-      {dialog === 'cart' && !demo && (
-        <Modal name="Ételek küldése a Teletál-kosárba" onClose={closeDialog}>
-          {catalogItems && <CartDialogContent plan={view.plan} catalog={catalogItems} preferences={preferences} />}
-        </Modal>
-      )}
       {notice && (
         <div className="toast" role="status">
           {notice}

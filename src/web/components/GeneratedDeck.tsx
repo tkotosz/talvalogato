@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { Check, ListChecks, RefreshCw, Utensils } from 'lucide-react';
-import { customOption, ideaFilled, pickedDishes, totalCalories, totalPrice, trayCourseNames } from '../../core/custom.ts';
+import { customOption, ideaFilled, pickedDishes, totalPrice, trayCourseNames } from '../../core/custom.ts';
 import { generationProblem } from '../../core/generate.ts';
-import { calorieLimit, dayCandidates } from '../../core/planning.ts';
+import { dayCandidates } from '../../core/planning.ts';
 import type { CustomDraft, Day, Dish, Preferences } from '../../core/types.ts';
-import { calories, money } from '../format.ts';
+import { money } from '../format.ts';
 import { CustomMenuCard } from './CustomMenuCard.tsx';
 import { ActiveFilters } from './FilterNotes.tsx';
 import { useSwipeKeys } from './SwipeDeck.tsx';
@@ -41,23 +41,20 @@ export function GeneratedDeck({
   onOpenSettings(): void;
 }) {
   const card = useRef<SwipeCardHandle>(null);
-  const option = customOption(draft, preferences);
+  const option = customOption(draft);
   // The rows the idea fills, by index.
   const filled = draft.generator?.rows ?? [];
   useSwipeKeys(card, option !== null, keys);
-  const limit = preferences.limitCalories ? calorieLimit(preferences) : null;
 
   // An idea that filled no row has nothing to keep, even when the rest of the tray has dishes.
   if (!option || !ideaFilled(draft)) {
     // Nothing was filled: everything on the tray was there before the idea.
     const kept = pickedDishes(draft);
     const left = dayMoney === null ? null : dayMoney - totalPrice(kept);
-    const used = totalCalories(kept) ?? 0;
     const problem = generationProblem(
       dayCandidates(catalog, day),
       filled.map(index => draft.rows[index]!.course),
       preferences,
-      used,
       left,
     );
     return (
@@ -66,15 +63,7 @@ export function GeneratedDeck({
           <span className="section-icon">
             <Utensils size={25} />
           </span>
-          {problem === 'calories' ? (
-            <>
-              <h2>Nincs a keretbe férő menü</h2>
-              <p>
-                A napi kalóriakeretedből {calories(Math.max(0, (limit ?? 0) - used))} maradt a menü többi része mellett, és ebből
-                nem jön ki ötlet. Válassz magad, vagy emeld a keretet a beállításokban.
-              </p>
-            </>
-          ) : problem === 'money' ? (
+          {problem === 'money' ? (
             <>
               <h2>Nincs a keretbe férő menü</h2>
               <p>
@@ -85,7 +74,7 @@ export function GeneratedDeck({
           ) : (
             <>
               <h2>Nincs választható étel</h2>
-              <p>Ma nincs rendelhető leves vagy főétel, vagy a szűrőid mindet kizárják.</p>
+              <p>Ma nincs rendelhető étel ezekhez a sorokhoz, vagy a szűrőid mindet kizárják.</p>
               <ActiveFilters preferences={preferences} onOpenSettings={onOpenSettings} />
             </>
           )}
@@ -110,7 +99,7 @@ export function GeneratedDeck({
           actions={actions}
           onAction={direction => (direction === 'right' ? onAccept() : direction === 'left' && onReject())}
         >
-          <CustomMenuCard option={option} target={limit} generated />
+          <CustomMenuCard option={option} generated />
         </SwipeCard>
       </div>
       <div className="deck-actions" aria-label="Ötlet megtartása vagy cseréje">

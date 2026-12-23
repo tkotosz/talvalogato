@@ -1,3 +1,4 @@
+import type { CalorieSum } from '../core/calories.ts';
 import { todayInBudapest } from '../core/weeks.ts';
 
 export const appName = 'Tálválogató';
@@ -9,6 +10,12 @@ export const number = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 1 
 export const money = (value: number) => `${number.format(value)}\u00a0Ft`;
 export const calories = (value: number | null) =>
   Number.isFinite(value) ? `${number.format(value!)}\u00a0kcal` : 'Nincs kalóriaadat';
+
+/** Added-up calories: "legalább" says that some of the dishes have no calories yet. */
+export function caloriesTotal({ kcal, known, missing }: CalorieSum): string {
+  if (missing) return known ? `legalább ${calories(kcal)}` : 'ismeretlen kcal';
+  return calories(kcal);
+}
 
 export async function copyText(value: string): Promise<boolean> {
   try {

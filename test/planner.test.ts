@@ -10,7 +10,7 @@ import {
 } from '../src/core/planner.ts';
 import { dishOption } from '../src/core/custom.ts';
 import { newPreferences } from '../src/core/planning.ts';
-import type { Allergen, Day, Dish } from '../src/core/types.ts';
+import type { Day, Dish } from '../src/core/types.ts';
 
 /** The week the tests plan. */
 const w48 = '2026-W48';
@@ -20,20 +20,13 @@ const weeks = [{ key: '2026-W48' }, { key: '2026-W49' }];
 
 function menu(day: Day, code: string): Dish {
   return {
-    id: `${day}:1:${code}`,
+    id: `${day}:${code}`,
     day,
-    type: 1,
     code,
-    kind: 'menu',
     name: `Menu ${code}`,
     price: 1500,
-    section: 'Menü',
-    groupId: 'Menü',
     category: 'Menü',
-    cuisine: null,
     menuName: `Menü ${code}`,
-    weekend: false,
-    pickerEligible: true,
     course: null,
     kcal: 900,
   };
@@ -236,48 +229,23 @@ test('clearing a day removes its choice and any custom draft, and keeps the day 
   assert.equal(run(state, { type: 'clearDay', day: 5 }), state, 'only the open day can be cleared');
 });
 
-const milkFilter = {
-  ...newPreferences,
-  filterAllergens: true,
-  excludedAllergens: ['milk' as const],
-};
-const withAllergens = (dish: Dish, allergens: Allergen[] | null): Dish => ({
-  ...dish,
-  components: [{ name: dish.name, kcal: 900, photo: null, allergens, ingredients: null }],
-});
-
-test('saved picks are checked against the current menu data, so a correction made after the pick flags the day', () => {
+test('saved picks are checked against the current menu and settings', () => {
+  const excluding = { ...newPreferences, filterCodes: true, excludedCodes: ['P'] };
   let state = run(
     initialPlanner({}, newPreferences),
     { type: 'navigate', step: 'meals' },
     { type: 'decide', day: 3, action: 'right', option: pick(3) },
-    { type: 'savePreferences', preferences: milkFilter },
     { type: 'navigate', step: 'overview' },
   );
-  // The saved pick has no allergen data, and the current data now lists milk for the same line.
-  const corrected = catalog.map(dish => withAllergens(dish, dish.day === 3 ? ['milk'] : []));
-  assert.equal(plannerView(state, { ...context, catalog: corrected }).order?.issues[3], 'Allergént tartalmaz: tej');
-  const cleared = catalog.map(dish => withAllergens(dish, []));
-  assert.deepEqual(plannerView(state, { ...context, catalog: cleared }).order?.issues, {});
-  state = run(state, { type: 'savePreferences', preferences: newPreferences });
   assert.deepEqual(plannerView(state, context).order?.issues, {});
+  const reopened = catalog.filter(dish => dish.day !== 3);
+  assert.equal(plannerView(state, { ...context, catalog: reopened }).order?.issues[3], 'Már nem rendelhető');
+  state = run(state, { type: 'savePreferences', preferences: excluding });
+  assert.equal(plannerView(state, context).order?.issues[3], 'Kizárt Teletál-kód');
 });
 
-test('a card the settings filter out cannot be picked, judged by the current menu data', () => {
-  const vegan = { ...newPreferences, diet: 'vegan' as const };
-  let state = run(initialPlanner({}, vegan), { type: 'navigate', step: 'meals' });
-  state = run(state, {
-    type: 'decide',
-    day: 3,
-    action: 'right',
-    option: { ...pick(3), dishes: [{ ...menu(3, 'P'), diet: 'vegan' }] },
-  });
-  assert.equal(state.plans[w48]?.slots[3], undefined, 'the current data has no vegan mark for the line');
-
-  const veganCatalog = catalog.map(dish => ({ ...dish, diet: 'vegan' as const }));
-  state = [{ type: 'decide', day: 3, action: 'right', option: pick(3) } as const].reduce(
-    (current, action) => reducePlanner(current, action, { ...context, catalog: veganCatalog }),
-    state,
-  );
-  assert.equal(state.plans[w48]?.slots[3]?.id, pick(3).id);
+test('a card the settings filter out cannot be picked', () => {
+  const excluding = { ...newPreferences, filterCodes: true, excludedCodes: ['P'] };
+  const state = run(initialPlanner({}, excluding), { type: 'navigate', step: 'meals' });
+  assert.equal(run(state, { type: 'decide', day: 3, action: 'right', option: pick(3) }), state);
 });

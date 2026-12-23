@@ -16,6 +16,7 @@ import {
   splitDishName,
   startPlan,
   withDetails,
+  type PreferenceInput,
 } from '../src/core/planning.ts';
 import { dishOption } from '../src/core/custom.ts';
 import type { Course, CourseKind, Dish, MenuDeckId, MenuOption } from '../src/core/types.ts';
@@ -31,36 +32,28 @@ import {
 
 const week = '2026-W48';
 const allDays = [1, 2, 3, 4, 5, 6, 7];
-const preferences = { ...newPreferences, limitCalories: true, calories: 1000, tolerance: 5 };
+const preferences = { ...newPreferences, limitSpending: true, weeklyBudget: 9000 };
 
 function dish(fields: Partial<Dish> & Pick<Dish, 'id' | 'code' | 'name' | 'price'>): Dish {
   return {
     day: 5,
-    type: 1,
-    kind: 'main',
     kcal: null,
-    section: '',
-    groupId: '',
     category: '',
-    cuisine: null,
     menuName: fields.name,
-    weekend: false,
-    pickerEligible: true,
+    course: 'main',
     ...fields,
-    course: fields.course !== undefined ? fields.course : fields.kind === 'menu' ? null : (fields.kind ?? 'main'),
   };
 }
 const course = (kind: CourseKind | undefined, name: string, kcal: number): Course => ({ kind, name, kcal, photo: null });
 
-const soup = dish({ id: '5:1:A1', code: 'A1', kind: 'soup', name: 'Soup', kcal: 247, price: 700 });
-const main = dish({ id: '5:1:M', code: 'M', kind: 'main', name: 'Main', kcal: 600, price: 1500 });
-const dessert = dish({ id: '5:1:T', code: 'T', kind: 'dessert', name: 'Dessert', kcal: 200, price: 650 });
+const soup = dish({ id: '5:A1', code: 'A1', course: 'soup', name: 'Soup', kcal: 247, price: 700 });
+const main = dish({ id: '5:M', code: 'M', course: 'main', name: 'Main', kcal: 600, price: 1500 });
+const dessert = dish({ id: '5:T', code: 'T', course: 'dessert', name: 'Dessert', kcal: 200, price: 650 });
 const soupCourse = course('soup', 'Soup', 247);
-const sideCourse = course('side', 'Pickled peppers', 30);
 const menu = dish({
-  id: '5:1:P',
+  id: '5:P',
   code: 'P',
-  kind: 'menu',
+  course: null,
   name: 'Set menu',
   kcal: 877,
   price: 1600,
@@ -68,20 +61,20 @@ const menu = dish({
 });
 const menuWithDessert = {
   ...menu,
-  id: '5:1:Q',
+  id: '5:Q',
   code: 'Q',
   kcal: 875,
   components: [soupCourse, course('main', 'Main', 428), course('dessert', 'Dessert', 200)],
 };
 const twoMeals = [course(undefined, 'Lunch', 800), course(undefined, 'Dinner', 800)];
-const fullDay = ['Z10', 'Z11', 'IRN'].map(code => ({ ...menu, id: '5:1:' + code, code, kcal: 1600, components: twoMeals }));
-const ir = { ...menu, id: '5:1:IR', code: 'IR', kcal: 980, components: twoMeals };
+const fullDay = ['Z10', 'Z11', 'IRN'].map(code => ({ ...menu, id: '5:' + code, code, kcal: 1600, components: twoMeals }));
+const ir = { ...menu, id: '5:IR', code: 'IR', kcal: 980, components: twoMeals };
 const dishes = [soup, main, dessert, menu, menuWithDessert, ...fullDay, ir];
 
 /** The cards of a Teletál menu deck, as the tray's set-menu rows offer them. */
 const options = (list: Dish[], deck: MenuDeckId) => list.filter(dish => menuDeck(dish) === deck).map(dishOption);
 
-test('Teletál menus are lunch or full-day menus, and a menu without soup and main is neither', () => {
+test('Teletál menus are lunch or full-day menus, by their code', () => {
   assert.deepEqual(
     options(dishes, 'lunch').map(option => option.dishes[0].code),
     ['P', 'Q', 'IR'],
@@ -89,17 +82,6 @@ test('Teletál menus are lunch or full-day menus, and a menu without soup and ma
   assert.deepEqual(
     options(dishes, 'fullDay').map(option => option.dishes[0].code),
     ['Z10', 'Z11', 'IRN'],
-  );
-  const menuWithSide = { ...menu, id: '5:1:R', code: 'R', components: [soupCourse, course('main', 'Main', 600), sideCourse] };
-  const menuWithoutSoup = {
-    ...menu,
-    id: '5:1:SU2',
-    code: 'SU2',
-    components: [course('main', 'Main', 600), course('dessert', 'Dessert', 200), sideCourse],
-  };
-  assert.deepEqual(
-    options([menuWithSide, menuWithoutSoup], 'lunch').map(option => option.dishes[0].code),
-    ['R'],
   );
 });
 
@@ -128,7 +110,7 @@ test('restoring a saved plan keeps choices and swipe history, and preferences ar
     filterCodes: true,
     excludedCodes: ['Q'],
   });
-  assert.deepEqual(restorePreferences({ ...preferences, calories: 0 }), { ...newPreferences, limitCalories: false });
+  assert.deepEqual(restorePreferences({ ...newPreferences, calories: 1800, diet: 'vegan' } as PreferenceInput), newPreferences);
 });
 
 test('weekly day choices and default days are restored independently in calendar order', () => {
@@ -173,7 +155,7 @@ test('advancing wraps to unfinished eligible days and editing a finished plan re
 test('cart quantities use Friday for weekend plans and conflicts preserve picks', () => {
   const option = options([menu], 'lunch')[0];
   const thursday = [soup, main, dessert].map(dish => ({ ...dish, id: dish.id.replace(/^5/, '4'), day: 4 }));
-  const olderCombo: MenuOption = { id: 'combo', kind: 'menu', title: 'Combo', dishes: thursday, kcal: 1047, price: 2850 };
+  const olderCombo: MenuOption = { id: 'combo', kind: 'menu', title: 'Combo', dishes: thursday, price: 2850 };
   const plan = { ...startPlan(week, 5), slots: { 4: olderCombo, 5: option, 6: option, 7: option } };
   for (const day of [5, 6, 7]) assert.equal(sourceDay(day), 5);
   assert.deepEqual(cartLines({ slots: { 5: option, 6: option, 7: option } }), [
@@ -193,21 +175,23 @@ test('cart quantities use Friday for weekend plans and conflicts preserve picks'
   });
   assert.deepEqual(excluded.issues, { 5: 'Kizárt Teletál-kód', 6: 'Kizárt Teletál-kód', 7: 'Kizárt Teletál-kód' });
   assert.equal(excluded.total, olderCombo.price);
-  assert.equal(excluded.kcal, olderCombo.kcal, 'calories add up like the price, over the days that can be sent');
-  const unknown = orderSummary({ ...plan, slots: { 4: { ...olderCombo, kcal: null } } }, [4], thursday, newPreferences);
-  assert.equal(unknown.kcal, null, 'one day without calories makes the total unknown');
+  assert.deepEqual(
+    excluded.calories,
+    { kcal: 1047, known: 3, missing: 0 },
+    'calories add up like the price, over the days that can be sent',
+  );
   assert.equal(plan.slots[5], option);
   assert.deepEqual(orderSummary(plan, [5, 6, 7], [], newPreferences).lines, []);
 });
 
 test('weekend days use the weekend lines Teletál publishes and Friday lines for the rest', () => {
-  const saturdayZ10 = { ...fullDay[0], id: '6:1:Z10', day: 6, name: 'Saturday full day' };
-  const saturdayIr = { ...ir, id: '6:1:IR', day: 6 };
+  const saturdayZ10 = { ...fullDay[0], id: '6:Z10', day: 6, name: 'Saturday full day' };
+  const saturdayIr = { ...ir, id: '6:IR', day: 6 };
   const catalog = [...dishes, saturdayZ10, saturdayIr];
   assert.deepEqual(dayCandidates(catalog, 5), dishes);
   assert.deepEqual(
     dayCandidates(catalog, 6).map(dish => dish.id),
-    ['5:1:A1', '5:1:M', '5:1:T', '5:1:P', '5:1:Q', '5:1:Z11', '5:1:IRN', '6:1:Z10', '6:1:IR'],
+    ['5:A1', '5:M', '5:T', '5:P', '5:Q', '5:Z11', '5:IRN', '6:Z10', '6:IR'],
   );
   assert.deepEqual(dayCandidates(catalog, 7), dishes);
 
@@ -285,9 +269,9 @@ test('day and week labels use Hungarian dates, including weeks across two months
 
 test("dish details keep the brief names of Teletál's menu page, with calories and photos from the dish page", () => {
   const setMenu = dish({
-    id: '3:1:P',
+    id: '3:P',
     code: 'P',
-    kind: 'menu',
+    course: null,
     name: 'Lencseleves / Eszterházy pulykatokány, jázmin rizs',
     price: 2470,
   });
@@ -317,15 +301,21 @@ test("dish details keep the brief names of Teletál's menu page, with calories a
     "names that do not match the courses one to one stay as Teletál's dish page has them",
   );
 
-  const single = dish({ id: '3:1:Z8', code: 'Z8', name: 'Eszterházy pulykatokány, jázmin rizs', price: 2200 });
+  const single = dish({ id: '3:Z8', code: 'Z8', name: 'Eszterházy pulykatokány, jázmin rizs', price: 2200 });
   const singleDetails = withDetails(single, { id: single.id, kcal: 762, components: [long[1]!] });
   assert.equal(singleDetails.name, 'Eszterházy pulykatokány, jázmin rizs');
   assert.equal(singleDetails.components?.[0]?.name, 'Eszterházy pulykatokány, jázmin rizs');
-  assert.equal(withDetails(single, undefined).kcal, null);
+
+  const saturday = dish({ id: '6:Z8', code: 'Z8', name: 'Főételek', price: 2200, unnamed: true });
+  const named = withDetails(saturday, { id: saturday.id, kcal: 762, components: [long[1]!] });
+  assert.equal(named.name, long[1]!.name, 'a line without a name in the spreadsheet takes it from the dish page');
+  assert.equal(named.unnamed, undefined);
+  assert.equal(withDetails(saturday, { id: saturday.id, kcal: null }).unnamed, true, 'no details leave it unnamed');
 });
 
 test("a set menu's courses come from its details, or from its name until they load", () => {
   const menu = { ...dishes[0]!, name: 'Babeleves (füstölt csülökkel) / Rántott csirkemell' };
+  assert.deepEqual(menuCourseNames({ ...menu, name: 'Full Day menü', unnamed: true }), []);
   assert.deepEqual(menuCourseNames({ ...menu, components: undefined }), ['Babeleves (füstölt csülökkel)', 'Rántott csirkemell']);
   const components = [
     { name: 'Babeleves', kcal: 300, photo: null },
@@ -353,18 +343,14 @@ test('dish names split into a title and the parenthesized description', () => {
   assert.deepEqual(splitDishName('Félig (nyitott'), { title: 'Félig (nyitott', description: null });
 });
 
-test('saved plans are restored per week, the previous single plan carries over, and ended weeks are dropped', () => {
+test('saved plans are restored per week, and ended weeks are dropped', () => {
   const now = new Date('2026-11-21T10:00:00Z');
   const current = startPlan('2026-W47', 6);
   const next = startPlan('2026-W48', 3);
   const ended = startPlan('2026-W46', 3);
   const stored = JSON.parse(JSON.stringify({ '2026-W46': ended, '2026-W47': current, '2026-W48': next, broken: { week: 'x' } }));
-  assert.deepEqual(Object.keys(restorePlans(stored, null, now)).sort(), ['2026-W47', '2026-W48']);
-  assert.deepEqual(restorePlans(null, JSON.parse(JSON.stringify(next)), now), {
-    '2026-W48': restorePlan(JSON.parse(JSON.stringify(next))),
-  });
-  assert.deepEqual(restorePlans(stored, JSON.parse(JSON.stringify(ended)), now)['2026-W46'], undefined, 'the saved plans win');
-  assert.deepEqual(restorePlans(null, null, now), {});
+  assert.deepEqual(Object.keys(restorePlans(stored, now)).sort(), ['2026-W47', '2026-W48']);
+  assert.deepEqual(restorePlans(null, now), {});
 });
 
 test('a weekly spending limit is restored only as a whole number of forints', () => {
