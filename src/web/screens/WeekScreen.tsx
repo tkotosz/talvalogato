@@ -1,7 +1,7 @@
 import { CalendarDays, Check, ChevronDown, SlidersHorizontal, Soup, Utensils } from 'lucide-react';
 import { activeFilters } from '../../core/filters.ts';
 import type { PlannerAction, PlannerView } from '../../core/planner.ts';
-import type { Preferences, PublishedWeek, WeekKey } from '../../core/types.ts';
+import type { Preferences, PublishedWeek } from '../../core/types.ts';
 import { weekOptionLabel } from '../../core/weeks.ts';
 import { DayChoices } from '../components/DayChoices.tsx';
 import { MenuFile } from '../components/MenuFile.tsx';
@@ -30,7 +30,10 @@ export function WeekScreen({
   const { week, availableDays, selectedDays, eligible } = view;
   // Measured: full month names fit the selector from about 420px; phones get short ones.
   const wide = useMediaQuery('(min-width: 480px)');
-  const selectWeek = (key: WeekKey) => dispatch({ type: 'chooseWeek', week: key });
+  const selectWeek = (value: string) => {
+    const chosen = weeks.find(({ key }) => key === value);
+    if (chosen) dispatch({ type: 'chooseWeek', week: chosen.key });
+  };
   return (
     <main className="setup">
       <div className="setup-grid">
