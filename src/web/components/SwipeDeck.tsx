@@ -3,8 +3,12 @@ import { Bookmark, Check, RotateCcw, Utensils, X } from 'lucide-react';
 import { dayQueue, type DeckAction } from '../../core/planning.ts';
 import type { Day, Dish, MenuOption, Plan, WeekKey } from '../../core/types.ts';
 import { number } from '../format.ts';
+import { useWantedCards } from '../useDetails.ts';
 import { MealCard } from './MealCard.tsx';
 import { SwipeCard, type SwipeCardHandle, type SwipeDirection } from './SwipeCard.tsx';
+
+/** How many cards after the one on top load their details ahead. */
+const cardsAhead = 3;
 
 type CardDecision = 'left' | 'up' | 'right';
 const actions: { direction: CardDecision; label: string; Icon: typeof X }[] = [
@@ -80,6 +84,7 @@ export function SwipeDeck({
   };
 
   useSwipeKeys(card, top !== undefined, keyDecisions);
+  useWantedCards(queue.slice(0, 1 + cardsAhead).flatMap(option => option.dishes));
 
   return (
     <>

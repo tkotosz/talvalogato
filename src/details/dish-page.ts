@@ -126,6 +126,9 @@ function readComponents($: CheerioAPI): CourseReading[] {
     .filter(({ course }) => Number.isFinite(course.kcal) && course.kcal >= 0);
 }
 
+/** Whether `html` is the page of a dish, rather than an error or an empty answer. */
+export const isDishPage = (html: string): boolean => load(html)(courseHeading).length > 0;
+
 /**
  * Reads the page Teletál shows for one menu line: its courses with their calories, photos, ingredients and allergens. `warn`
  * receives the allergen names and bold ingredients that matched no allergen, so the word lists in `allergens.ts` can be

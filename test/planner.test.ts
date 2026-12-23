@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  dishesWithoutDetails,
   initialPlanner,
   plannerView,
   reducePlanner,
+  withPlannedDetails,
   type PlannerAction,
   type PlannerContext,
   type PlannerState,
@@ -248,4 +250,37 @@ test('a card the settings filter out cannot be picked', () => {
   const excluding = { ...newPreferences, filterCodes: true, excludedCodes: ['P'] };
   const state = run(initialPlanner({}, excluding), { type: 'navigate', step: 'meals' });
   assert.equal(run(state, { type: 'decide', day: 3, action: 'right', option: pick(3) }), state);
+});
+
+test('a dish picked before its details loaded gets them on its saved day and on a tray', () => {
+  const bare = { ...menu(6, 'Z10'), name: 'Full Day menü', unnamed: true as const, kcal: null };
+  let state = run(
+    initialPlanner({}, newPreferences),
+    { type: 'navigate', step: 'meals' },
+    { type: 'openDay', day: 4 },
+    { type: 'addCourse', day: 4, course: 'menu' },
+  );
+  const plan = state.plans[w48]!;
+  const tray = { ...plan.custom[4]!, rows: [{ course: 'menu' as const, dish: { ...menu(4, 'P'), kcal: null }, quantity: 2 }] };
+  state = { ...state, plans: { [w48]: { ...plan, slots: { 6: dishOption(bare) }, custom: { 4: tray } } } };
+  assert.deepEqual(
+    dishesWithoutDetails(state.plans[w48]!).map(dish => dish.id),
+    ['4:P', '6:Z10'],
+  );
+  assert.equal(
+    withPlannedDetails(state, () => undefined),
+    state,
+    'nothing has loaded',
+  );
+
+  const detailed = withPlannedDetails(state, (week, id) => ({
+    id,
+    kcal: 500,
+    components: [{ name: `${week} ${id}`, kcal: 500, photo: null }],
+  })).plans[w48]!;
+  assert.equal(detailed.slots[6]!.dishes[0]!.kcal, 500);
+  assert.equal(detailed.slots[6]!.title, '2026-W48 6:Z10', 'a line without a name is named after its courses');
+  assert.equal(detailed.custom[4]!.rows[0]!.dish!.kcal, 500);
+  assert.equal(detailed.custom[4]!.rows[0]!.quantity, 2);
+  assert.deepEqual(dishesWithoutDetails(detailed), []);
 });

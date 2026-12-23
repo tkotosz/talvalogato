@@ -2,7 +2,9 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     // Tests index into fixtures they define themselves.
-    "noUncheckedIndexedAccess": false
+    "noUncheckedIndexedAccess": false,
+    // The tests run in Node only.
+    "lib": ["es2024", "dom", "dom.iterable"]
   },
   "include": ["."]
 }

@@ -16,8 +16,11 @@ function versionLabel() {
   }
 }
 
-/** Builds the app: the files of the site by path. */
-export async function buildSite() {
+/**
+ * Builds the app: the files of the site by path. With `details` the app asks its server for the dishes' details; without it,
+ * it runs as static files.
+ */
+export async function buildSite({ details = false } = {}) {
   const files = new Map();
   const client = await build({
     entryPoints: { app: 'src/web/main.tsx' },
@@ -34,7 +37,11 @@ export async function buildSite() {
     charset: 'utf8',
     jsx: 'automatic',
     target: ['safari16.4', 'chrome110'],
-    define: { 'process.env.NODE_ENV': JSON.stringify('production'), TALVALOGATO_VERSION: JSON.stringify(versionLabel()) },
+    define: {
+      'process.env.NODE_ENV': JSON.stringify('production'),
+      TALVALOGATO_VERSION: JSON.stringify(versionLabel()),
+      TALVALOGATO_DETAILS: String(details),
+    },
   });
   for (const file of client.outputFiles) files.set(`/assets/${basename(file.path)}`, Buffer.from(file.contents));
 

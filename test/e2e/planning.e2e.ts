@@ -1,12 +1,15 @@
 // Walks through the planner in Chrome at phone width: on spreadsheets with invented dishes, and on the demo menu the app
-// starts with. Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to use a browser other than the installed Chrome.
+// starts with. A site on this computer answers for Teletál; nothing here contacts the real one. Run with `npm run test:e2e`. Set TALVALOGATO_CHROME to use a browser other than the installed Chrome.
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { addDays, isoWeek, todayInBudapest } from '../../src/core/weeks.ts';
 import { inventedSpreadsheet, workbook } from '../invented-menu.ts';
+import { startInventedTeletal, type InventedTeletal } from '../invented-teletal.ts';
 
 // Another port lets two runs, each on some of the tests, go at the same time.
 const port = Number(process.env.TALVALOGATO_TEST_PORT ?? 4198);
@@ -14,21 +17,30 @@ const base = `http://127.0.0.1:${port}/`;
 const screenshots = new URL('./screenshots/', import.meta.url).pathname;
 let server: ChildProcess;
 let browser: Browser;
+let teletal: InventedTeletal;
+let detailsFolder: string;
 
 /** The week `offset` weeks from now. */
 const weekFromNow = (offset: number) => isoWeek(addDays(todayInBudapest(), offset * 7));
 
 before(async () => {
+  teletal = await startInventedTeletal();
+  detailsFolder = await mkdtemp(join(tmpdir(), 'talvalogato-e2e-'));
   server = await startServer(port);
   await mkdir(screenshots, { recursive: true });
   const executablePath = process.env.TALVALOGATO_CHROME;
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
 });
 
-/** Starts the dev server and waits until it answers. */
+/** Starts the app's server and waits until it answers. */
 async function startServer(serverPort: number): Promise<ChildProcess> {
-  const started = spawn(process.execPath, ['scripts/dev.mjs'], {
-    env: { ...process.env, TALVALOGATO_PORT: String(serverPort) },
+  const started = spawn(process.execPath, ['scripts/serve.mjs'], {
+    env: {
+      ...process.env,
+      TALVALOGATO_PORT: String(serverPort),
+      TALVALOGATO_TELETAL: teletal.url,
+      TALVALOGATO_DETAILS_DIR: detailsFolder,
+    },
     stdio: 'ignore',
   });
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -42,6 +54,8 @@ async function startServer(serverPort: number): Promise<ChildProcess> {
 after(async () => {
   await browser?.close();
   server?.kill();
+  teletal?.close();
+  if (detailsFolder) await rm(detailsFolder, { recursive: true, force: true });
 });
 
 /** Opens the app in a browser of its own, with the next two weeks' spreadsheets opened unless `demo` is set. */
@@ -55,6 +69,7 @@ async function openPlanner({ demo = false, userAgent = undefined as string | und
     timezoneId: 'Europe/Budapest',
     ...(userAgent ? { userAgent, hasTouch: true } : {}),
   });
+  await context.route('https://www.teletal.hu/**', route => route.fulfill({ path: 'public/meal-placeholder-main.webp' }));
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -390,7 +405,9 @@ test('a card links to its line on Teletál, and ordering reminds to check allerg
   await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
   await waitForDeck(page);
   const card = page.locator('.meal-card').first();
-  assert.match(await card.locator('.meal-allergens').innerText(), /^Allergének a Teletál szerint: nincs adat/);
+  await card.locator('.meal-ingredients').waitFor();
+  assert.match(await card.locator('.meal-allergens').innerText(), /^Allergének a Teletál szerint: (?!nincs adat|betöltés)/);
+  await card.locator('.meal-ingredients summary').click();
   const teletal = card.getByRole('link', { name: /Ellenőrzés a Teletálon/ });
   assert.match((await teletal.getAttribute('href'))!, /^https:\/\/www\.teletal\.hu\/etlap\/\d+#V?F\d_\d$/);
   await page.screenshot({ path: `${screenshots}card.png`, fullPage: true });
@@ -406,6 +423,72 @@ test('a card links to its line on Teletál, and ordering reminds to check allerg
   const openMenu = page.locator('dialog[open] a.button.primary');
   assert.ok((await reminder.boundingBox())!.y < (await openMenu.boundingBox())!.y, 'the reminder sits above the cart button');
   assert.deepEqual(errors, []);
+});
+
+test('details load for the card on screen and the next three, and a failed dish can be picked or asked for again', async () => {
+  const { page, errors } = await openPlanner();
+  const week = weekFromNow(3);
+  await openSpreadsheet(page, week);
+  await page.getByRole('button', { name: 'Válogatás indítása' }).click();
+  await addRows(page, 'Főétel');
+  const before = teletal.requests.length;
+  const requests = () => teletal.requests.slice(before);
+  const until = async (count: number) => {
+    for (let attempt = 0; attempt < 50 && requests().length < count; attempt++) await page.waitForTimeout(50);
+    // Long enough for one more request to show up.
+    await page.waitForTimeout(250);
+    assert.equal(requests().length, count, requests().join(' '));
+  };
+
+  const answers = Promise.withResolvers<void>();
+  teletal.hold = answers.promise;
+  teletal.failing.add('F2');
+  await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
+  const card = page.locator('.meal-card').first();
+  await card.getByText('Részletek betöltése…').waitFor();
+  await page.screenshot({ path: `${screenshots}card-loading.png`, fullPage: true });
+  await until(1);
+  // Leaving the deck drops the cards that have not been requested yet.
+  await page.locator('.step-bar').getByRole('button', { name: 'Vissza' }).click();
+  teletal.hold = null;
+  answers.resolve();
+  await until(1);
+  await page.locator('.custom-summary button', { hasText: 'Főétel' }).first().click();
+  await until(4);
+  assert.deepEqual(
+    requests(),
+    ['F1', 'F2', 'F3', 'F4'].map(code => `${week}/1:${code}`),
+  );
+  assert.equal(teletal.mostAtOnce, 1);
+  assert.match(await card.locator('.calorie-badge').innerText(), /^[\d,\s]+kcal$/);
+  assert.equal(await card.locator('img:not(.course-placeholder)').count(), 1, 'the photo has replaced the drawing');
+
+  // The next card's dish failed; it can be picked without its details, and the day says that its calories are incomplete.
+  await page.getByRole('button', { name: 'Passz' }).click();
+  await card.getByText('A részletek nem töltődtek be.').waitFor();
+  await page.screenshot({ path: `${screenshots}card-failed.png`, fullPage: true });
+  await until(5);
+  await page.getByRole('button', { name: 'Kiválasztom' }).click();
+  await addRows(page, 'Leves');
+  await pickFromOverview(page, 'Leves');
+  await page.locator('.day-calories', { hasText: 'legalább' }).waitFor();
+  teletal.failing.clear();
+  await page.getByRole('button', { name: 'Újra', exact: true }).click();
+  await page.locator('.day-calories', { hasText: /^Ma \d+/ }).waitFor();
+  assert.equal(await page.locator('.details-status').count(), 0);
+
+  // The plan keeps the details of its dishes.
+  await page.reload();
+  await page.locator('#week').selectOption(week);
+  const total = teletal.requests.length;
+  await page.getByRole('button', { name: 'Folytatás' }).click();
+  await page.locator('.day-calories', { hasText: /^Ma \d+/ }).waitFor();
+  assert.equal(teletal.requests.length, total);
+  // The browser reports the failed request itself.
+  assert.deepEqual(
+    errors.filter(error => !error.includes('502')),
+    [],
+  );
 });
 
 test('without a spreadsheet the app runs on invented dishes, adds up the day and leaves out the cart', async () => {

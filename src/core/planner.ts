@@ -23,6 +23,7 @@ import {
   orderSummary,
   selectionIssue,
   startPlan,
+  withDetails,
   type DeckAction,
   type OrderSummary,
 } from './planning.ts';
@@ -31,6 +32,7 @@ import type {
   CustomStage,
   Day,
   Dish,
+  DishDetails,
   MenuOption,
   Plan,
   Preferences,
@@ -119,6 +121,49 @@ export interface PlannerView {
 
 export function initialPlanner(plans: Record<WeekKey, Plan>, preferences: Preferences): PlannerState {
   return { step: 'week', selectedWeek: '', weekDays: {}, editingDay: null, plans, preferences };
+}
+
+/**
+ * The state with details on the planned dishes that still lack them: a dish can be picked before its details have loaded.
+ * `detailsOf` gives what has loaded. Returns the same state when there is nothing to add.
+ */
+export function withPlannedDetails(
+  state: PlannerState,
+  detailsOf: (week: WeekKey, id: string) => DishDetails | undefined,
+): PlannerState {
+  let changed = false;
+  const plans = Object.fromEntries(
+    Object.entries(state.plans).map(([week, plan]) => {
+      const detailed = (dish: Dish): Dish => {
+        const details = dish.components ? undefined : detailsOf(week, dish.id);
+        if (!details) return dish;
+        changed = true;
+        return withDetails(dish, details);
+      };
+      const slots = Object.fromEntries(
+        Object.entries(plan.slots).map(([day, option]) => {
+          if (!option) return [day, option];
+          const dishes = option.dishes.map(detailed);
+          return [day, { ...option, dishes, title: option.kind === 'menu' ? dishes[0]!.name : option.title }];
+        }),
+      );
+      const custom = Object.fromEntries(
+        Object.entries(plan.custom).map(([day, draft]) => [
+          day,
+          { ...draft, rows: draft.rows.map(row => (row.dish ? { ...row, dish: detailed(row.dish) } : row)) },
+        ]),
+      );
+      return [week, { ...plan, slots, custom }];
+    }),
+  );
+  return changed ? { ...state, plans } : state;
+}
+
+/** The planned dishes of a week whose details have not loaded, in day order. */
+export function dishesWithoutDetails(plan: Pick<Plan, 'slots' | 'custom'>): Dish[] {
+  const picked = Object.values(plan.slots).flatMap(option => option?.dishes ?? []);
+  const onTrays = Object.values(plan.custom).flatMap(draft => draft.rows.flatMap(row => row.dish ?? []));
+  return [...onTrays, ...picked].filter(dish => !dish.components);
 }
 
 export function deliveryDays(catalog: Pick<Dish, 'day'>[]): Set<Day> {

@@ -1,6 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Info, SlidersHorizontal, Smartphone, Utensils } from 'lucide-react';
-import { initialPlanner, plannerView, reducePlanner, type PlannerAction, type PlannerContext } from '../core/planner.ts';
+import {
+  dishesWithoutDetails,
+  initialPlanner,
+  plannerView,
+  reducePlanner,
+  withPlannedDetails,
+  type PlannerAction,
+  type PlannerContext,
+} from '../core/planner.ts';
+import { withDetails } from '../core/planning.ts';
 import type { WeekKey } from '../core/types.ts';
 import { upcomingWeeks } from '../core/weeks.ts';
 import { CartDialogContent } from './components/CartDialog.tsx';
@@ -13,6 +22,7 @@ import { MealsScreen } from './screens/MealsScreen.tsx';
 import { OverviewScreen } from './screens/OverviewScreen.tsx';
 import { WeekScreen } from './screens/WeekScreen.tsx';
 import { loadSaved, save, type OpenedMenu } from './storage.ts';
+import { DetailsContext, useDetails, useWantedPlan } from './useDetails.ts';
 
 type Dialog = 'preferences' | 'resetPlan' | 'install' | 'cart';
 
@@ -32,7 +42,7 @@ export function Planner({
   onOpenFile(file: File): Promise<void>;
   onNotice(message: string): void;
 }) {
-  const [planner, setPlanner] = useState(() => {
+  const [state, setPlanner] = useState(() => {
     const saved = loadSaved(demo);
     return { ...initialPlanner(saved.plans, saved.preferences), selectedWeek: startWeek };
   });
@@ -42,13 +52,25 @@ export function Planner({
   const weekKeys = Object.keys(menus).map(key => ({ key }));
   const weeks = upcomingWeeks(weekKeys, calendarNow);
   // The catalog depends on the active week, which does not depend on the catalog.
-  const { week } = plannerView(planner, { weeks, catalog: null, now: calendarNow });
-  const catalog = menus[week]?.dishes ?? null;
+  const { week } = plannerView(state, { weeks, catalog: null, now: calendarNow });
+  const details = useDetails(week, TALVALOGATO_DETAILS && !demo);
+  const { detailsOf } = details;
+  const planner = useMemo(() => withPlannedDetails(state, detailsOf), [state, detailsOf]);
+  const dishes = menus[week]?.dishes;
+  const catalog = useMemo(
+    () =>
+      dishes?.map(dish => {
+        const loaded = detailsOf(week, dish.id);
+        return loaded ? withDetails(dish, loaded) : dish;
+      }) ?? null,
+    [dishes, week, detailsOf],
+  );
   const view = plannerView(planner, { weeks, catalog, now: calendarNow });
   const { step, preferences } = planner;
   const { day, eligible, availableDays, order } = view;
   const showPicker = step === 'meals' && day !== undefined && catalog !== null;
   const closeDialog = () => setDialog(null);
+  useWantedPlan(details, dishesWithoutDetails(view.plan));
 
   function dispatch(action: PlannerAction) {
     const now = new Date();
@@ -108,7 +130,7 @@ export function Planner({
     dispatch({ type: 'openStage', day: day!, stage: 'overview' });
   }
 
-  return (
+  const screens = (
     <>
       <header className="app-header">
         <div className="header-inner">
@@ -250,4 +272,5 @@ export function Planner({
       )}
     </>
   );
+  return details.context ? <DetailsContext value={details.context}>{screens}</DetailsContext> : screens;
 }

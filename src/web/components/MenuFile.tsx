@@ -48,6 +48,15 @@ export function MenuFile({ onOpen }: { onOpen(file: File): Promise<void> }) {
         </a>{' '}
         a <b>Letöltés / Nyomtatás</b> gombbal, aztán nyisd meg itt. A fájl nem hagyja el a böngésződet.
       </p>
+      {!TALVALOGATO_DETAILS && (
+        <p>
+          A fájlban nincsenek fotók, kalóriák és allergének. Ha ezeket is látni szeretnéd,{' '}
+          <a href="https://github.com/tkotosz/talvalogato#run-it-on-your-computer" target="_blank" rel="noreferrer">
+            futtasd az appot a saját gépeden <ExternalLink size={13} aria-hidden="true" />
+          </a>
+          .
+        </p>
+      )}
       <label className="button secondary wide menu-file-button">
         <FileSpreadsheet size={18} aria-hidden="true" />
         {busy ? 'Megnyitás…' : 'Étlap megnyitása'}

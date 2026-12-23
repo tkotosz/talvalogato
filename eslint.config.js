@@ -13,7 +13,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['scripts/**/*.mjs', 'test/**/*.ts'],
+    files: ['scripts/**/*.mjs', 'src/server/**/*.ts', 'test/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   {

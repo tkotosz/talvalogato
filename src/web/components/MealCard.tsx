@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Flame } from 'lucide-react';
-import { allergenList, optionAllergens } from '../../core/filters.ts';
 import { dishCodePattern, menuCourseNames, splitDishName } from '../../core/planning.ts';
-import type { Allergen, Dish, MenuOption, WeekKey } from '../../core/types.ts';
+import type { Dish, MenuOption, WeekKey } from '../../core/types.ts';
 import { calories, money } from '../format.ts';
+import { AllergenNames, DetailsStatus, DishCalories, Ingredients } from './DishDetails.tsx';
 
 const menuCoverage = new Map([
   ['Z10', '5 étkezés'],
@@ -111,11 +111,10 @@ function teletalLineUrl(week: WeekKey, { code, day }: Pick<Dish, 'code' | 'day'>
 }
 
 /** The allergens Teletál lists for a card's dishes, with a link to check them on Teletál where there is one. */
-export function AllergenLine({ allergens, teletalUrl }: { allergens: Allergen[] | null; teletalUrl?: string | null }) {
+export function AllergenLine({ option, teletalUrl }: { option: MenuOption; teletalUrl?: string | null }) {
   return (
     <p className="meal-allergens" lang="hu">
-      <span>Allergének a Teletál szerint:</span>{' '}
-      {allergens === null ? 'nincs adat' : allergens.length ? allergenList(allergens) : 'nincs feltüntetve'}
+      <span>Allergének a Teletál szerint:</span> <AllergenNames dishes={option.dishes} />
       {teletalUrl && (
         <>
           {' · '}
@@ -184,11 +183,13 @@ export function MealCard({
             ))}
           </ul>
         )}
-        <AllergenLine allergens={optionAllergens(option)} teletalUrl={teletalWeek ? teletalLineUrl(teletalWeek, dish) : null} />
+        <DetailsStatus dishes={option.dishes} />
+        <Ingredients dishes={option.dishes} />
+        <AllergenLine option={option} teletalUrl={teletalWeek ? teletalLineUrl(teletalWeek, dish) : null} />
         <div className="meal-meta">
           <span className="calorie-badge">
             <Flame size={17} />
-            {calories(dish.kcal)}
+            <DishCalories dish={dish} />
           </span>
           <span className={priceTarget !== null && price > priceTarget ? 'price-badge over-target' : 'price-badge'}>
             {money(price)}

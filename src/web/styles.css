@@ -1070,6 +1070,54 @@ main {
   white-space: nowrap;
   font-weight: 620;
 }
+.details-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 28px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.details-status .text-button {
+  min-height: 28px;
+}
+.spinner {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #e4efdd;
+  border-top-color: #457954;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.meal-ingredients {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.meal-ingredients summary {
+  min-height: 28px;
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 680;
+}
+/* Long lists scroll inside the card, which itself moves with the pointer. */
+.meal-ingredients ul {
+  display: grid;
+  gap: 6px;
+  max-height: 170px;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  list-style: none;
+}
 .meal-meta {
   display: flex;
   align-items: center;
@@ -1200,12 +1248,6 @@ main {
 .placeholder-card .button {
   margin-top: 6px;
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .review {
   padding-top: 31px;
   /* Less space under the total, so the overview fits on screen more often. */

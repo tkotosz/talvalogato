@@ -81,6 +81,7 @@ export interface DishDetails {
 export interface Dish extends CatalogDish {
   /** Null while the details have not loaded, or when Teletál lists no calories. */
   kcal: number | null;
+  /** Missing until the details have loaded; empty when Teletál has none for the dish. */
   components?: Course[];
   photo?: string | null;
 }

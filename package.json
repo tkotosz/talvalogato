@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node scripts/serve.mjs",
+    "dev": "node --watch --watch-preserve-output scripts/serve.mjs --live-reload",
     "build:pages": "node scripts/build.mjs",
-    "dev": "node --watch --watch-preserve-output scripts/dev.mjs",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint .",
     "typecheck": "tsc -p . && tsc -p test",

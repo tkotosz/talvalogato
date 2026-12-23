@@ -6,6 +6,17 @@ The settings dialog saves a weekly spending limit and menu-code exclusions acros
 
 Tálválogató is an unofficial app and is not affiliated with Teletál Ételfutár Kft. It comes without Teletál's menu: until you open a spreadsheet, it shows invented dishes and leaves out the cart.
 
+## Run it on your computer
+
+It needs [Node.js](https://nodejs.org/) 26. In a clone of this repository:
+
+```sh
+npm ci
+npm start
+```
+
+Open the printed address, http://127.0.0.1:4173. The app answers only on your own computer.
+
 ## Open a week's menu
 
 1. On [Teletál's menu page](https://www.teletal.hu/etlap), choose the week and download its menu with **Letöltés / Nyomtatás**.
@@ -13,24 +24,30 @@ Tálválogató is an unofficial app and is not affiliated with Teletál Ételfut
 
 Files of further weeks can be opened next to it, and opening a week again replaces its menu. The file is read in the browser and is not sent anywhere. The browser keeps the menu until the week is over.
 
-The spreadsheet has the dishes and their prices. It has no photos, calories or allergens, so those show as unknown.
+## Photos, calories and allergens
+
+The spreadsheet has the dishes and their prices only. When the app runs on your computer, it loads the rest from Teletál as you go: for the card on screen and the next three, for the dishes of an open list, and for the dishes you picked. This is the page Teletál itself shows for a dish. The app requests one at a time and keeps each in `local/details/`, so no dish is requested twice; delete that folder to read them again.
+
+A dish can be picked before its details arrive, or without them. The day's calories then say that they are incomplete.
+
+The published site has no server, so there these stay unknown.
 
 ## Allergens
 
 Tálválogató shows allergens only as Teletál lists them, and says so when it has none. Traces of an allergen are possible even when it is not listed: Teletál itself says that some of its dishes share a kitchen with the others, so cross-contamination cannot be excluded. Check every dish on Teletál before ordering. The invented dishes have invented allergens.
 
-## Run locally
+## Development
 
-Install dependencies with `npm ci`, then run `npm run dev` and open the printed URL. The page reloads when a file in `src/` or `public/` changes.
+`npm run dev` serves the app like `npm start` does, and reloads the page when a file in `src/` or `public/` changes. `TALVALOGATO_PORT` sets another port for both.
 
 | Command | What it does |
 | --- | --- |
 | `npm run format` | Formats the code with Prettier |
 | `npm run lint` | Checks formatting, then runs ESLint |
 | `npm run typecheck` | TypeScript, for the app and the tests |
-| `npm test` | Unit tests for the planning rules, the spreadsheet reader and the invented menu |
-| `npm run test:e2e` | Plans a week in Chrome on spreadsheets with invented dishes; screenshots go to `test/e2e/screenshots/` |
-| `npm run build:pages` | Builds the static site into `pages-dist/` |
+| `npm test` | Unit tests for the planning rules, the spreadsheet reader, the details and the invented menu |
+| `npm run test:e2e` | Plans a week in Chrome on spreadsheets with invented dishes, without contacting Teletál; screenshots go to `test/e2e/screenshots/` |
+| `npm run build:pages` | Builds the published static site into `pages-dist/` |
 
 `AGENTS.md` describes the layout and the rules that are easy to break, and `docs/architecture.md` the structure.
 
@@ -40,7 +57,7 @@ The cart dialog walks through saving a reusable browser bookmark. Run it on the 
 
 ## Deploy on Cloudflare Pages
 
-The published site is the same app as static files. Pull requests to `main` check formatting and lint, run the type check and the unit tests, build the Pages bundle, and run CodeQL and dependency review. A successful CI run for a push to `main` deploys that commit to the Pages `preview` branch. The **Deploy** workflow can also be run manually on `main` to refresh the preview.
+The published site is the same app as static files, without details. Pull requests to `main` check formatting and lint, run the type check and the unit tests, build the Pages bundle, and run CodeQL and dependency review. A successful CI run for a push to `main` deploys that commit to the Pages `preview` branch. The **Deploy** workflow can also be run manually on `main` to refresh the preview.
 
 To try a pull request, the repository owner comments `/preview` on it once CI has passed on its latest commit. The **PR preview** workflow builds that commit and publishes it to `https://pr-<number>.talvalogato.pages.dev`, then links it in a comment on the pull request. Commenting `/preview` again publishes a newer commit, `/preview delete` removes the preview, and closing the pull request removes it too. Only pull requests to `main` from branches in this repository get a preview.
 
