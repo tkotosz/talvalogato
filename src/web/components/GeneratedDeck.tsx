@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { SwipeCard, type Direction, type SwipeCardHandle } from '@tkotosz/deck-kit';
 import { Check, ListChecks, RefreshCw, Utensils } from 'lucide-react';
 import { customOption, ideaFilled, pickedDishes, totalPrice, trayCourseNames } from '../../core/custom.ts';
 import { generationProblem } from '../../core/generate.ts';
@@ -8,13 +9,12 @@ import { money } from '../format.ts';
 import { CustomMenuCard } from './CustomMenuCard.tsx';
 import { ActiveFilters } from './FilterNotes.tsx';
 import { useSwipeKeys } from './SwipeDeck.tsx';
-import { SwipeCard, type SwipeCardHandle, type SwipeDirection } from './SwipeCard.tsx';
 
-const actions: { direction: SwipeDirection; label: string; Icon: typeof Check }[] = [
-  { direction: 'left', label: 'Másikat kérek', Icon: RefreshCw },
-  { direction: 'right', label: 'Kiválasztom', Icon: Check },
+const actions: { direction: Direction; label: string; tone: string; Icon: typeof Check }[] = [
+  { direction: 'left', label: 'Másikat kérek', tone: 'no', Icon: RefreshCw },
+  { direction: 'right', label: 'Kiválasztom', tone: 'yes', Icon: Check },
 ];
-const keys: Record<string, SwipeDirection> = { ArrowLeft: 'left', ArrowRight: 'right' };
+const keys: Record<string, Direction> = { ArrowLeft: 'left', ArrowRight: 'right' };
 
 /** An idea for the tray's empty rows, shown with the rest of the tray: right keeps it, left asks for another one. */
 export function GeneratedDeck({

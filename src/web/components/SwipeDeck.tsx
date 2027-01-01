@@ -1,29 +1,25 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { SwipeCard, type Direction, type SwipeCardHandle } from '@tkotosz/deck-kit';
 import { Bookmark, Check, RotateCcw, Utensils, X } from 'lucide-react';
 import { dayQueue, type DeckAction } from '../../core/planning.ts';
 import type { Day, Dish, MenuOption, Plan, WeekKey } from '../../core/types.ts';
 import { number } from '../format.ts';
 import { useWantedCards } from '../useDetails.ts';
 import { MealCard } from './MealCard.tsx';
-import { SwipeCard, type SwipeCardHandle, type SwipeDirection } from './SwipeCard.tsx';
 
 /** How many cards after the one on top load their details ahead. */
 const cardsAhead = 3;
 
 type CardDecision = 'left' | 'up' | 'right';
-const actions: { direction: CardDecision; label: string; Icon: typeof X }[] = [
-  { direction: 'left', label: 'Passz', Icon: X },
-  { direction: 'up', label: 'Talán', Icon: Bookmark },
-  { direction: 'right', label: 'Kiválasztom', Icon: Check },
+const actions: { direction: CardDecision; label: string; tone: string; Icon: typeof X }[] = [
+  { direction: 'left', label: 'Passz', tone: 'no', Icon: X },
+  { direction: 'up', label: 'Talán', tone: 'maybe', Icon: Bookmark },
+  { direction: 'right', label: 'Kiválasztom', tone: 'yes', Icon: Check },
 ];
 const keyDecisions: Record<string, CardDecision> = { ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right' };
 
 /** Swipes the card with the arrow keys while `active`, unless a dialog is open or a control has the focus. */
-export function useSwipeKeys(
-  card: RefObject<SwipeCardHandle | null>,
-  active: boolean,
-  keys: Record<string, SwipeDirection>,
-): void {
+export function useSwipeKeys(card: RefObject<SwipeCardHandle | null>, active: boolean, keys: Record<string, Direction>): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const direction = keys[event.key];
