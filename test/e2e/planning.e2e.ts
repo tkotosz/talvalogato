@@ -170,6 +170,43 @@ test('a whole week across both decks reaches the overview and the cart link', as
   assert.deepEqual(errors, []);
 });
 
+test('a card touched on its way out still counts, and two fingers decide nothing', async () => {
+  const { page, errors } = await openPlanner();
+  await waitForWeek(page);
+  await page.getByRole('button', { name: 'Válogatás indítása' }).click();
+  await addRows(page, 'Leves');
+  await page.locator('.tray-row button', { hasText: 'Leves' }).first().click();
+  const card = page.locator('.swipe-card');
+  const box = (await card.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+
+  const session = await page.context().newCDPSession(page);
+  const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd', ...fingers: number[]) => {
+    await session.send('Input.dispatchTouchEvent', { type, touchPoints: fingers.map((x, id) => ({ x, y, id })) });
+    await page.waitForTimeout(40); // the card moves once a frame
+  };
+  await touch('touchStart', x);
+  await touch('touchMove', x + 60);
+  await touch('touchMove', x + 120);
+  await page.locator('.swipe-intent').waitFor();
+  await touch('touchStart', x + 120, x - 40);
+  await touch('touchMove', x + 160, x - 80);
+  await touch('touchEnd');
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.swipe-intent').count(), 0);
+  assert.ok(Math.abs((await card.boundingBox())!.x - box.x) < 1, 'the card came back');
+
+  await page.keyboard.press('ArrowRight');
+  await page.mouse.move(x, y);
+  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.swipe-card')!).opacity) < 1);
+  await page.mouse.down();
+  await page.mouse.up();
+  await page.locator('.custom-summary', { hasText: 'Leves' }).waitFor({ timeout: 5_000 });
+  assert.deepEqual(errors, []);
+  await page.context().close();
+});
+
 test('settings, editing from the overview, resuming, and a second week planned alongside', async () => {
   const { page, errors } = await openPlanner();
   await page.getByRole('button', { name: 'Válogatás indítása' }).click();

@@ -13,6 +13,7 @@ A Teletál weekly meal planner: a React app that runs on the weekly spreadsheet 
 
 ## Layout
 
+- [Deck Kit](https://github.com/tkotosz/deck-kit) (`@tkotosz/deck-kit` on npm) has the card that is swiped. The decks around it, its styles and the arrow keys are in `src/web/`.
 - `src/core/`: platform-neutral types and rules (`types.ts`, `weeks.ts`, `planning.ts`, `courses.ts`, `allergens.ts`, `calories.ts`, `filters.ts`, `custom.ts`, `generate.ts`) and the planning flow as a reducer (`planner.ts`). Imports nothing from the other folders.
 - `src/menu-file/`: turns Teletál's spreadsheet into a week's menu. `workbook.ts` opens the file with SheetJS, `menu.ts` reads its rows.
 - `src/details/`: reads the page Teletál shows for one dish: calories, photo, ingredients and allergens (`dish-page.ts`, with the allergen words in `allergens.ts`). Used by the server only.
